@@ -154,6 +154,8 @@
         <div id="auth-user-chip" class="hidden items-center gap-2 bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5">
           <span id="auth-user-avatar" class="w-6 h-6 rounded-full bg-orange-500/20 border border-orange-500/40 text-orange-400 text-xs font-extrabold flex items-center justify-center">S</span>
           <span id="auth-user-name" class="text-xs font-bold text-white max-w-[110px] truncate">Schrauber</span>
+          <span id="auth-user-role-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-700 text-slate-200 border border-slate-600">Mitglied</span>
+          <button id="team-manage-btn" type="button" onclick="openRoleManagerModal()" class="hidden text-[11px] font-bold text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 px-2 py-0.5 rounded-lg transition">Team</button>
           <button onclick="logoutUser()" class="text-[11px] font-semibold text-slate-400 hover:text-red-400 ml-1 transition">Logout</button>
         </div>
 
@@ -481,6 +483,29 @@
           <pre id="firestore-rules-code" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] text-emerald-300 overflow-x-auto leading-relaxed">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function userRole() {
+      return request.auth != null &amp;&amp; exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
+        : 'member';
+    }
+    function isStaff() {
+      return userRole() == 'admin' || userRole() == 'supporter';
+    }
+    function isAdmin() {
+      return userRole() == 'admin';
+    }
+
+    match /users/{userId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        &amp;&amp; request.auth.uid == userId
+        &amp;&amp; request.resource.data.role == 'member';
+      allow update: if isAdmin()
+        || (request.auth != null
+            &amp;&amp; request.auth.uid == userId
+            &amp;&amp; request.resource.data.role == resource.data.role);
+    }
+
     match /threads/{threadId} {
       allow read: if true;
       allow create: if request.auth != null
@@ -489,15 +514,18 @@ service cloud.firestore {
         &amp;&amp; request.resource.data.body is string
         &amp;&amp; request.resource.data.body.size() &gt;= 5;
       allow update: if request.auth != null;
-      allow delete: if request.auth != null &amp;&amp; request.auth.uid == resource.data.authorId;
+      allow delete: if request.auth != null
+        &amp;&amp; (request.auth.uid == resource.data.authorId || isStaff());
 
       match /replies/{replyId} {
         allow read: if true;
         allow create: if request.auth != null
           &amp;&amp; request.resource.data.body is string
           &amp;&amp; request.resource.data.body.size() &gt;= 2;
-        allow update: if request.auth != null &amp;&amp; request.auth.uid == resource.data.authorId;
-        allow delete: if request.auth != null &amp;&amp; request.auth.uid == resource.data.authorId;
+        allow update: if request.auth != null
+          &amp;&amp; (request.auth.uid == resource.data.authorId || isStaff());
+        allow delete: if request.auth != null
+          &amp;&amp; (request.auth.uid == resource.data.authorId || isStaff());
       }
     }
   }
@@ -563,6 +591,29 @@ service cloud.firestore {
     </div>
   </div>
 
+  <!-- ======================================================================= -->
+  <!-- MODAL 8: TEAM- & ROLLENVERWALTUNG (NUR ADMIN)                           -->
+  <!-- ======================================================================= -->
+  <div id="role-manager-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xl bg-slate-900 border border-slate-700 rounded-3xl p-5 sm:p-6 space-y-4 slide-up shadow-2xl max-h-[90vh] overflow-y-auto text-xs">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Team- &amp; Rollenverwaltung</h3>
+          <p class="text-xs text-slate-400">Vergebe Admin-, Supporter- oder Mitglied-Rechte an registrierte Nutzer</p>
+        </div>
+        <button type="button" onclick="closeRoleManagerModal()" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white" aria-label="Schließen">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-[11px] text-slate-300 leading-relaxed">
+        <strong class="text-amber-300">Admin:</strong> Volle Rechte + Rollenvergabe &amp; Moderation &bull;
+        <strong class="text-sky-300">Supporter:</strong> Kann Themen/Antworten moderieren &amp; als Lösung markieren &bull;
+        <strong class="text-slate-200">Mitglied:</strong> Eigene Beiträge erstellen, bearbeiten &amp; löschen
+      </div>
+      <div id="role-users-list" class="space-y-2"></div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-800 border border-slate-600 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2">
     <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -588,6 +639,8 @@ service cloud.firestore {
       collection,
       doc,
       addDoc,
+      setDoc,
+      getDoc,
       updateDoc,
       deleteDoc,
       getDocs,
@@ -687,6 +740,8 @@ service cloud.firestore {
     let auth = null;
     let db = null;
     let currentUser = null;
+    let currentUserRole = 'member';
+    let usersById = {};
     let authMode = 'login';
     let allThreads = [];
     let filteredThreads = [];
@@ -694,11 +749,12 @@ service cloud.firestore {
     let activeReplies = [];
     let unsubscribeThreads = null;
     let unsubscribeReplies = null;
+    let unsubscribeUsers = null;
     let useLocalFallback = false;
     let editTarget = null;
-    let pendingDeleteAction = null;
     let pendingThreadImages = [];
     let pendingReplyImages = [];
+    let pendingDeleteAction = null;
 
     const forumFilters = {
       search: '',
@@ -720,33 +776,52 @@ service cloud.firestore {
     function showToast(msg, isError = false) {
       const toast = document.getElementById('toast');
       const dot = document.getElementById('toast-dot');
-      const label = document.getElementById('toast-msg');
-      if (!toast || !dot || !label) return;
-      label.textContent = msg;
-      dot.className = `w-2 h-2 rounded-full ${isError ? 'bg-red-400' : 'bg-emerald-400'}`;
+      const text = document.getElementById('toast-msg');
+      if (!toast || !text) return;
+      text.textContent = msg;
+      if (dot) {
+        dot.className = `w-2 h-2 rounded-full ${isError ? 'bg-red-400' : 'bg-emerald-400'}`;
+      }
+      toast.className = `fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-800 border ${isError ? 'border-red-500/60 text-red-200' : 'border-slate-600 text-white'} text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2`;
       toast.classList.remove('hidden');
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => toast.classList.add('hidden'), 2800);
+      showToast._timer = setTimeout(() => toast.classList.add('hidden'), 3000);
     }
 
-    function formatRelativeTime(ms) {
-      const diff = Math.max(1, Math.floor((Date.now() - (ms || Date.now())) / 1000));
-      if (diff < 60) return 'Gerade eben';
-      if (diff < 3600) return `vor ${Math.floor(diff / 60)} Min.`;
-      if (diff < 86400) return `vor ${Math.floor(diff / 3600)} Std.`;
-      const days = Math.floor(diff / 86400);
-      return days === 1 ? 'Gestern' : `vor ${days} Tagen`;
+    function normalizeRole(role) {
+      if (role === 'admin' || role === 'supporter') return role;
+      return 'member';
+    }
+
+    function getRoleMeta(role) {
+      const r = normalizeRole(role);
+      if (r === 'admin') {
+        return {
+          key: 'admin',
+          label: 'Admin',
+          badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+        };
+      }
+      if (r === 'supporter') {
+        return {
+          key: 'supporter',
+          label: 'Supporter',
+          badge: 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+        };
+      }
+      return {
+        key: 'member',
+        label: 'Mitglied',
+        badge: 'bg-slate-800 text-slate-300 border-slate-700'
+      };
     }
 
     function getUserForumRank(authorId) {
-      const threadCount = allThreads.filter(t => t.authorId === authorId).length;
-      if (authorId === 'demo-mod' || threadCount >= 5) {
-        return { label: 'Werkstatt-Meister', badge: 'bg-orange-500/20 text-orange-300 border-orange-500/40' };
+      if (authorId === 'demo-mod') {
+        return getRoleMeta('supporter');
       }
-      if (threadCount >= 2) {
-        return { label: 'Erfahrener Schrauber', badge: 'bg-sky-500/20 text-sky-300 border-sky-500/40' };
-      }
-      return { label: 'Schrauber-Mitglied', badge: 'bg-slate-800 text-slate-300 border-slate-700' };
+      const profile = usersById[authorId];
+      return getRoleMeta(profile?.role || 'member');
     }
 
     function formatPostContentHtml(rawText) {
@@ -754,9 +829,83 @@ service cloud.firestore {
       return escaped.replace(/&gt; ([^\n]+)(\n|$)/g, '<div class="forum-quote">&bdquo;$1&ldquo;</div>');
     }
 
+    function isStaffRole() {
+      return currentUserRole === 'admin' || currentUserRole === 'supporter';
+    }
+
+    function canManageItem(authorId) {
+      if (!currentUser) return false;
+      if (isStaffRole()) return true;
+      return Boolean(authorId) && currentUser.uid === authorId;
+    }
+
     function canDeleteOwnItem(authorId) {
-      if (!currentUser || !authorId) return false;
-      return currentUser.uid === authorId;
+      return canManageItem(authorId);
+    }
+
+    function formatRelativeTime(ms) {
+      const diff = Math.max(0, Date.now() - Number(ms || Date.now()));
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return 'Gerade eben';
+      if (mins < 60) return `vor ${mins} Min.`;
+      const hours = Math.floor(mins / 60);
+      if (hours < 24) return `vor ${hours} Std.`;
+      const days = Math.floor(hours / 24);
+      if (days < 7) return `vor ${days} ${days === 1 ? 'Tag' : 'Tagen'}`;
+      return new Date(Number(ms)).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    async function ensureUserProfileDoc(user) {
+      if (!db || !user) return;
+      const userRef = doc(db, 'users', user.uid);
+      const displayName = user.displayName || user.email?.split('@')[0] || 'Schrauber';
+      try {
+        const snap = await getDoc(userRef);
+        if (!snap.exists()) {
+          currentUserRole = 'member';
+          await setDoc(userRef, {
+            uid: user.uid,
+            email: user.email || '',
+            displayName,
+            role: 'member',
+            createdAtMs: Date.now()
+          });
+        } else {
+          const data = snap.data() || {};
+          currentUserRole = normalizeRole(data.role);
+          if (displayName && data.displayName !== displayName) {
+            await updateDoc(userRef, { displayName });
+          }
+        }
+      } catch (err) {
+        currentUserRole = normalizeRole(usersById[user.uid]?.role || 'member');
+      }
+    }
+
+    function subscribeToUsers() {
+      if (!db) return;
+      if (unsubscribeUsers) unsubscribeUsers();
+      unsubscribeUsers = onSnapshot(collection(db, 'users'), (snap) => {
+        const nextMap = {};
+        snap.docs.forEach((d) => {
+          const data = d.data() || {};
+          nextMap[d.id] = {
+            uid: d.id,
+            displayName: data.displayName || data.email?.split('@')[0] || 'Schrauber',
+            email: data.email || '',
+            role: normalizeRole(data.role)
+          };
+        });
+        usersById = nextMap;
+        if (currentUser && usersById[currentUser.uid]) {
+          currentUserRole = usersById[currentUser.uid].role;
+          updateAuthUI();
+        }
+        if (activeThreadId) renderThreadDetailBody();
+        if (!document.getElementById('role-manager-modal')?.classList.contains('hidden')) {
+          renderRoleUsersList();
+        }
+      }, () => {});
     }
 
     // =========================================================================
@@ -770,8 +919,7 @@ service cloud.firestore {
           const img = new Image();
           img.onerror = () => reject(new Error('Ungültiges Bildformat'));
           img.onload = () => {
-            let width = img.width;
-            let height = img.height;
+            let { width, height } = img;
             if (width > maxDim || height > maxDim) {
               if (width > height) {
                 height = Math.round((height * maxDim) / width);
@@ -933,8 +1081,13 @@ service cloud.firestore {
         auth = getAuth(app);
         db = getFirestore(app);
 
-        onAuthStateChanged(auth, (user) => {
+        onAuthStateChanged(auth, async (user) => {
           currentUser = user;
+          if (user && db) {
+            await ensureUserProfileDoc(user);
+          } else {
+            currentUserRole = 'member';
+          }
           updateAuthUI();
           if (activeThreadId) {
             renderThreadDetailHeader();
@@ -943,6 +1096,7 @@ service cloud.firestore {
           }
         });
 
+        subscribeToUsers();
         subscribeToThreads();
       } catch (err) {
         activateFallbackMode(false);
@@ -990,17 +1144,28 @@ service cloud.firestore {
       const loginBtn = document.getElementById('auth-login-btn');
       const nameEl = document.getElementById('auth-user-name');
       const avatarEl = document.getElementById('auth-user-avatar');
+      const roleBadgeEl = document.getElementById('auth-user-role-badge');
+      const teamBtn = document.getElementById('team-manage-btn');
 
       if (currentUser) {
         const display = currentUser.displayName || currentUser.email?.split('@')[0] || 'Schrauber';
+        const meta = getRoleMeta(currentUserRole);
         if (nameEl) nameEl.textContent = display;
         if (avatarEl) avatarEl.textContent = display.charAt(0).toUpperCase();
+        if (roleBadgeEl) {
+          roleBadgeEl.textContent = meta.label;
+          roleBadgeEl.className = `text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${meta.badge}`;
+        }
+        if (teamBtn) {
+          teamBtn.classList.toggle('hidden', currentUserRole !== 'admin');
+        }
         chip?.classList.remove('hidden');
         chip?.classList.add('flex');
         loginBtn?.classList.add('hidden');
       } else {
         chip?.classList.add('hidden');
         chip?.classList.remove('flex');
+        teamBtn?.classList.add('hidden');
         loginBtn?.classList.remove('hidden');
       }
       applyForumFilters();
@@ -1432,6 +1597,7 @@ service cloud.firestore {
 
       const userLiked = currentUser && Array.isArray(t.likes) && t.likes.includes(currentUser.uid);
       const isThreadAuthor = currentUser && currentUser.uid === t.authorId;
+      const canModerateThread = canManageItem(t.authorId);
 
       const renderPostCard = ({ postNumber, authorId, authorName, createdAtMs, content, images, edited, isOp, isSolution, footerHtml }) => {
         const rank = getUserForumRank(authorId);
@@ -1505,6 +1671,8 @@ service cloud.firestore {
                 class="text-xs font-bold text-sky-300 hover:text-sky-200 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 px-3 py-1.5 rounded-xl transition">
                 Bearbeiten
               </button>
+            ` : ''}
+            ${canModerateThread ? `
               <button type="button" onclick="deleteThread('${escapeHtml(t.id)}')"
                 class="text-xs font-bold text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 px-3 py-1.5 rounded-xl transition">
                 Thema löschen
@@ -1519,6 +1687,7 @@ service cloud.firestore {
         : activeReplies.map((rep, idx) => {
             const isSolution = t.solvedReplyId === rep.id;
             const isRepAuthor = currentUser && currentUser.uid === rep.authorId;
+            const canModerateReply = canManageItem(rep.authorId);
             return renderPostCard({
               postNumber: idx + 2,
               authorId: rep.authorId,
@@ -1531,7 +1700,7 @@ service cloud.firestore {
               isSolution,
               footerHtml: `
                 <div>
-                  ${isThreadAuthor ? `
+                  ${(isThreadAuthor || isStaffRole()) ? `
                     <button type="button" onclick="markAsSolution('${escapeHtml(t.id)}', '${escapeHtml(rep.id)}')"
                       class="text-xs font-bold px-3 py-1.5 rounded-xl border transition ${
                         isSolution
@@ -1553,6 +1722,8 @@ service cloud.firestore {
                       class="text-xs font-bold text-sky-300 hover:text-sky-200 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 px-3 py-1.5 rounded-xl transition">
                       Bearbeiten
                     </button>
+                  ` : ''}
+                  ${canModerateReply ? `
                     <button type="button" onclick="deleteReply('${escapeHtml(t.id)}', '${escapeHtml(rep.id)}')"
                       class="text-xs font-bold text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 px-3 py-1.5 rounded-xl transition">
                       Löschen
@@ -1782,8 +1953,8 @@ service cloud.firestore {
     window.deleteThread = function(threadId, event = null) {
       if (event) event.stopPropagation();
       const t = allThreads.find(item => item.id === threadId);
-      if (!t || !currentUser || currentUser.uid !== t.authorId) {
-        showToast('Du kannst nur deine eigenen Beiträge löschen.', true);
+      if (!t || !canManageItem(t.authorId)) {
+        showToast('Keine Berechtigung zum Löschen dieses Themas.', true);
         return;
       }
 
@@ -1816,8 +1987,8 @@ service cloud.firestore {
 
     window.deleteReply = function(threadId, replyId) {
       const rep = activeReplies.find(item => item.id === replyId);
-      if (!rep || !currentUser || currentUser.uid !== rep.authorId) {
-        showToast('Du kannst nur deine eigenen Antworten löschen.', true);
+      if (!rep || !canManageItem(rep.authorId)) {
+        showToast('Keine Berechtigung zum Löschen dieser Antwort.', true);
         return;
       }
 
@@ -1888,7 +2059,7 @@ service cloud.firestore {
 
     window.markAsSolution = async function(threadId, replyId) {
       const t = allThreads.find(item => item.id === threadId);
-      if (!t || !currentUser || currentUser.uid !== t.authorId) return;
+      if (!t || !currentUser || (currentUser.uid !== t.authorId && !isStaffRole())) return;
 
       const nextSolved = t.solvedReplyId === replyId ? null : replyId;
 
@@ -1908,6 +2079,65 @@ service cloud.firestore {
         showToast(nextSolved ? 'Antwort als Lösung markiert!' : 'Lösungsmarkierung aufgehoben');
       } catch (err) {
         showToast('Status konnte nicht geändert werden', true);
+      }
+    };
+
+    // =========================================================================
+    // TEAM- & ROLLENVERWALTUNG (ADMIN / SUPPORTER / MITGLIED)
+    // =========================================================================
+    window.openRoleManagerModal = function() {
+      if (currentUserRole !== 'admin') {
+        showToast('Nur Admins können Rollen verwalten.', true);
+        return;
+      }
+      renderRoleUsersList();
+      document.getElementById('role-manager-modal')?.classList.remove('hidden');
+    };
+
+    window.closeRoleManagerModal = function() {
+      document.getElementById('role-manager-modal')?.classList.add('hidden');
+    };
+
+    function renderRoleUsersList() {
+      const listEl = document.getElementById('role-users-list');
+      if (!listEl) return;
+      const users = Object.values(usersById).sort((a, b) => a.displayName.localeCompare(b.displayName, 'de'));
+      if (users.length === 0) {
+        listEl.innerHTML = '<div class="bg-slate-800/60 border border-slate-700 rounded-xl p-4 text-slate-400">Noch keine registrierten Benutzerprofile gefunden.</div>';
+        return;
+      }
+      listEl.innerHTML = users.map((u) => {
+        const meta = getRoleMeta(u.role);
+        const isSelf = currentUser && currentUser.uid === u.uid;
+        return `
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <strong class="text-white truncate">${escapeHtml(u.displayName)}</strong>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${meta.badge}">${escapeHtml(meta.label)}</span>
+                ${isSelf ? '<span class="text-[10px] text-slate-400">(Du)</span>' : ''}
+              </div>
+              <div class="text-[11px] text-slate-400 truncate">${escapeHtml(u.email || u.uid)}</div>
+            </div>
+            <select onchange="changeUserRole('${escapeHtml(u.uid)}', this.value)" ${isSelf ? 'disabled' : ''}
+                    class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-200 outline-none focus:border-orange-500 disabled:opacity-50">
+              <option value="member" ${u.role === 'member' ? 'selected' : ''}>Mitglied</option>
+              <option value="supporter" ${u.role === 'supporter' ? 'selected' : ''}>Supporter</option>
+              <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+            </select>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.changeUserRole = async function(targetUid, nextRole) {
+      if (currentUserRole !== 'admin' || !db) return;
+      const cleanRole = normalizeRole(nextRole);
+      try {
+        await updateDoc(doc(db, 'users', targetUid), { role: cleanRole });
+        showToast(`Rolle auf "${getRoleMeta(cleanRole).label}" aktualisiert`);
+      } catch (err) {
+        showToast('Rolle konnte nicht geändert werden (Firestore-Regeln prüfen)', true);
       }
     };
 
@@ -1953,8 +2183,7 @@ service cloud.firestore {
           applyForumFilters();
         });
       }
-
-      ['edit-post-modal', 'new-thread-modal', 'auth-modal', 'firebase-setup-modal', 'rules-modal', 'legal-modal', 'image-lightbox-modal', 'confirm-delete-modal'].forEach(id => {
+      ['edit-post-modal', 'new-thread-modal', 'auth-modal', 'firebase-setup-modal', 'rules-modal', 'legal-modal', 'image-lightbox-modal', 'confirm-delete-modal', 'role-manager-modal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
           el.addEventListener('click', (e) => {
@@ -1962,6 +2191,7 @@ service cloud.firestore {
               if (id === 'edit-post-modal') closeEditPostModal();
               else if (id === 'image-lightbox-modal') closeImageLightbox();
               else if (id === 'confirm-delete-modal') closeConfirmDeleteModal();
+              else if (id === 'role-manager-modal') closeRoleManagerModal();
               else el.classList.add('hidden');
             }
           });
