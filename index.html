@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ScootSpec Forum" />
   <title>ScootSpec 50 Forum – Schrauber-Community, Setups &amp; Technik</title>
-  <link id="pwa-manifest-link" rel="manifest" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" />
 
   <!-- Google Fonts: Inter -->
@@ -2202,48 +2202,12 @@ service cloud.firestore {
 
     async function setupPwaSupport() {
       try {
-        const [icon192, icon512] = await Promise.all([
-          createPngIconDataUrl(192),
-          createPngIconDataUrl(512)
-        ]);
-
+        const icon192 = await createPngIconDataUrl(192);
         const appleLink = document.getElementById('apple-touch-icon-link');
         if (appleLink && icon192) appleLink.href = icon192;
 
-        const icons = [];
-        if (icon192) icons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' });
-        if (icon512) icons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' });
-
-        const baseUrl = window.location.href.split('#')[0].split('?')[0];
-        const manifest = {
-          name: 'ScootSpec 50 Forum',
-          short_name: 'ScootSpec Forum',
-          description: 'Schrauber-Community, Fehlerdiagnose & Setups für 50ccm Roller',
-          start_url: baseUrl,
-          scope: baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1),
-          display: 'standalone',
-          background_color: '#0a1020',
-          theme_color: '#0f172a',
-          icons
-        };
-
-        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const manifestLink = document.getElementById('pwa-manifest-link');
-        if (manifestLink) {
-          manifestLink.href = URL.createObjectURL(manifestBlob);
-        }
-
-        if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
-          const swCode = `
-            self.addEventListener('install', (e) => self.skipWaiting());
-            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-            self.addEventListener('fetch', (e) => {
-              if (e.request.method !== 'GET') return;
-              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-            });
-          `;
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
         }
       } catch (err) {
         // PWA-Setup optional halten
