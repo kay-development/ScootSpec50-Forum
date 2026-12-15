@@ -382,6 +382,7 @@
               <option value="Vespa & Simson">Vespa &amp; Simson</option>
               <option value="Recht & 25 km/h">Recht &amp; 25 km/h</option>
               <option value="70ccm Race">70ccm Race &amp; Privatgelände</option>
+              <option value="App-Fragen">App-Fragen &amp; Feedback</option>
             </select>
           </div>
           <div>
@@ -678,7 +679,8 @@ service cloud.firestore {
       { id: 'Fehlerdiagnose', label: 'Fehlerdiagnose', desc: 'Startprobleme, Zündfunke, Falschluft', badge: 'Hilfe', color: 'text-emerald-400' },
       { id: 'Vespa & Simson', label: 'Vespa & Simson', desc: 'PK 50, V50, Schwalbe KR51 & SR50', badge: 'Klassik', color: 'text-purple-400' },
       { id: 'Recht & 25 km/h', label: 'Recht & 25 km/h', desc: 'StVZO, Mofa-Prüfbescheinigung & Papiere', badge: 'StVZO', color: 'text-slate-300' },
-      { id: '70ccm Race', label: '70ccm Race', desc: 'Midrace & High-End (nur Rennstrecke)', badge: 'Race', color: 'text-red-400' }
+      { id: '70ccm Race', label: '70ccm Race', desc: 'Midrace & High-End (nur Rennstrecke)', badge: 'Race', color: 'text-red-400' },
+      { id: 'App-Fragen & Feedback', label: 'App-Fragen & Feedback', desc: 'Fragen, Bugs & Wünsche zur ScootSpec-App', badge: 'App', color: 'text-cyan-400' }
     ];
 
     const DEMO_THREADS = [
@@ -1270,7 +1272,9 @@ service cloud.firestore {
       const cats = ['ALL', ...SUBFORUMS.map(s => s.id)];
       container.innerHTML = cats.map(cat => {
         const active = forumFilters.category === cat;
-        const count = cat === 'ALL' ? allThreads.length : allThreads.filter(t => t.category === cat).length;
+        const count = cat === 'ALL'
+          ? allThreads.length
+          : allThreads.filter(t => t.category === cat || (cat === 'App-Fragen & Feedback' && t.category === 'App-Fragen')).length;
         const label = cat === 'ALL' ? `Alle Themen (${count})` : `${cat} (${count})`;
         return `
           <button onclick="selectCategory('${escapeHtml(cat)}')"
@@ -1313,7 +1317,10 @@ service cloud.firestore {
       forumFilters.sort = sort;
 
       filteredThreads = allThreads.filter(t => {
-        if (forumFilters.category !== 'ALL' && t.category !== forumFilters.category) return false;
+        if (forumFilters.category !== 'ALL') {
+          const matchesAppCat = forumFilters.category === 'App-Fragen & Feedback' && t.category === 'App-Fragen';
+          if (t.category !== forumFilters.category && !matchesAppCat) return false;
+        }
         if (forumFilters.stroke !== 'ALL' && t.stroke !== forumFilters.stroke) return false;
         if (platform !== 'ALL' && t.platform !== platform) return false;
         if (q) {
