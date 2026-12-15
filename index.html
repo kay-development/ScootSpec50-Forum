@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ScootSpec Forum" />
   <title>ScootSpec 50 Forum – Schrauber-Community, Setups &amp; Technik</title>
+  <link id="pwa-manifest-link" rel="manifest" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" />
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -146,6 +152,11 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <button id="pwa-install-btn" type="button" onclick="triggerPwaInstall()"
+                class="hidden items-center gap-1.5 text-xs font-extrabold bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 border border-orange-500/40 px-3 py-2 rounded-xl transition">
+          <span>&#11015; App installieren</span>
+        </button>
+
         <a href="https://kay-development.github.io/Scootspec50/" target="_blank" rel="noopener noreferrer"
            class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl border border-slate-700 transition">
           <span>&larr; Technik-App</span>
@@ -909,16 +920,15 @@ service cloud.firestore {
     }
 
     // =========================================================================
-    // BILD-KOMPRIMIERUNG, ANHANG-VORSCHAU & LIGHTBOX
+    // INIT & HILFSFUNKTIONEN (BILDER, LIGHTBOX, LÖSCH-DIALOG, FALLBACK)
     // =========================================================================
-    function compressImageFile(file, maxDim = 1024, quality = 0.72) {
-      return new Promise((resolve, reject) => {
+    function compressImageFile(file) {
+      return new Promise((resolve) => {
         const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Datei konnte nicht gelesen werden'));
-        reader.onload = () => {
+        reader.onload = (e) => {
           const img = new Image();
-          img.onerror = () => reject(new Error('Ungültiges Bildformat'));
           img.onload = () => {
+            const maxDim = 960;
             let { width, height } = img;
             if (width > maxDim || height > maxDim) {
               if (width > height) {
@@ -934,89 +944,72 @@ service cloud.firestore {
             canvas.height = height;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
-            const dataUrl = canvas.toDataURL('image/jpeg', quality);
-            resolve({ name: file.name || 'foto.jpg', dataUrl });
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
           };
-          img.src = reader.result;
+          img.onerror = () => resolve('');
+          img.src = e.target?.result || '';
         };
+        reader.onerror = () => resolve('');
         reader.readAsDataURL(file);
       });
     }
 
     window.handleImageSelection = async function(event, target) {
-      const files = Array.from(event.target.files || []);
-      event.target.value = '';
+      const files = Array.from(event.target.files || []).filter(f => f.type.startsWith('image/'));
       if (!files.length) return;
-
       const list = target === 'thread' ? pendingThreadImages : pendingReplyImages;
-      const remaining = 3 - list.length;
-      if (remaining <= 0) {
+      const remaining = Math.max(0, 3 - list.length);
+      if (remaining === 0) {
         showToast('Maximal 3 Bilder pro Beitrag möglich.', true);
+        event.target.value = '';
         return;
       }
-
-      const toProcess = files.slice(0, remaining);
-      for (const file of toProcess) {
-        if (!file.type.startsWith('image/')) continue;
-        try {
-          const compressed = await compressImageFile(file);
-          if (compressed.dataUrl.length > 350000) {
-            showToast(`Bild "${file.name}" ist zu groß – bitte kleineres Foto wählen.`, true);
-            continue;
-          }
-          list.push(compressed);
-        } catch (err) {
-          showToast('Bild konnte nicht verarbeitet werden.', true);
-        }
+      for (const file of files.slice(0, remaining)) {
+        const dataUrl = await compressImageFile(file);
+        if (dataUrl) list.push(dataUrl);
       }
+      event.target.value = '';
       renderPendingImages(target);
     };
 
     window.removePendingImage = function(target, index) {
-      if (target === 'thread') {
-        pendingThreadImages.splice(index, 1);
-      } else {
-        pendingReplyImages.splice(index, 1);
-      }
+      if (target === 'thread') pendingThreadImages.splice(index, 1);
+      else pendingReplyImages.splice(index, 1);
       renderPendingImages(target);
     };
 
     function renderPendingImages(target) {
+      const container = document.getElementById(target === 'thread' ? 'thread-images-preview' : 'reply-images-preview');
+      if (!container) return;
       const list = target === 'thread' ? pendingThreadImages : pendingReplyImages;
-      const box = document.getElementById(target === 'thread' ? 'thread-images-preview' : 'reply-images-preview');
-      if (!box) return;
-      if (!list.length) {
-        box.innerHTML = '';
-        return;
-      }
-      box.innerHTML = list.map((img, idx) => `
-        <div class="relative group rounded-xl overflow-hidden border border-slate-700 bg-slate-900 aspect-square">
-          <img src="${img.dataUrl}" alt="${escapeHtml(img.name)}" class="w-full h-full object-cover" />
+      container.innerHTML = list.map((src, idx) => `
+        <div class="relative group rounded-xl overflow-hidden border border-slate-700 bg-slate-950 aspect-video">
+          <img src="${src}" alt="Vorschau ${idx + 1}" class="w-full h-full object-cover" />
           <button type="button" onclick="removePendingImage('${target}', ${idx})"
-                  class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-950/85 hover:bg-red-500 text-white text-xs font-extrabold flex items-center justify-center transition"
-                  title="Bild entfernen">&#10005;</button>
+            class="absolute top-1 right-1 bg-slate-950/85 hover:bg-red-500 text-white text-[10px] font-bold w-6 h-6 rounded-full flex items-center justify-center transition"
+            aria-label="Bild entfernen">&#10005;</button>
         </div>
       `).join('');
     }
 
     function renderPostAttachments(images) {
       if (!Array.isArray(images) || images.length === 0) return '';
+      const validUrls = images
+        .map((item) => {
+          if (typeof item === 'string') return item;
+          if (item && typeof item === 'object') return item.dataUrl || item.url || item.src || '';
+          return '';
+        })
+        .filter((url) => typeof url === 'string' && url.length > 0);
+      if (validUrls.length === 0) return '';
       return `
-        <div class="mt-3 pt-3 border-t border-slate-700/50 space-y-1.5">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Angehängte Fotos (${images.length}) &ndash; zum Vergrößern antippen</div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            ${images.map((img, idx) => {
-              const src = typeof img === 'string' ? img : (img.dataUrl || '');
-              const name = typeof img === 'object' && img.name ? img.name : `Foto ${idx + 1}`;
-              if (!src) return '';
-              return `
-                <button type="button" onclick="openImageLightbox('${src.replace(/'/g, "\\'")}')"
-                        class="group relative rounded-xl overflow-hidden border border-slate-700 hover:border-orange-500 bg-slate-950 aspect-video transition">
-                  <img src="${src}" alt="${escapeHtml(name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" />
-                </button>
-              `;
-            }).join('')}
-          </div>
+        <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
+          ${validUrls.map((src, idx) => `
+            <button type="button" onclick="openImageLightbox('${src.replace(/'/g, '&#39;')}')"
+              class="group relative rounded-xl overflow-hidden border border-slate-700 hover:border-orange-500 bg-slate-950 aspect-video transition">
+              <img src="${src}" alt="Anhang ${idx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" />
+            </button>
+          `).join('')}
         </div>
       `;
     }
@@ -1024,7 +1017,7 @@ service cloud.firestore {
     window.openImageLightbox = function(src) {
       const modal = document.getElementById('image-lightbox-modal');
       const img = document.getElementById('lightbox-img');
-      if (!modal || !img || !src) return;
+      if (!modal || !img) return;
       img.src = src;
       modal.classList.remove('hidden');
     };
@@ -1032,17 +1025,17 @@ service cloud.firestore {
     window.closeImageLightbox = function() {
       const modal = document.getElementById('image-lightbox-modal');
       const img = document.getElementById('lightbox-img');
-      if (modal) modal.classList.add('hidden');
       if (img) img.src = '';
+      modal?.classList.add('hidden');
     };
 
     function openConfirmDeleteModal(title, desc, onConfirm) {
       pendingDeleteAction = onConfirm;
-      const tEl = document.getElementById('confirm-delete-title');
-      const dEl = document.getElementById('confirm-delete-desc');
+      const titleEl = document.getElementById('confirm-delete-title');
+      const descEl = document.getElementById('confirm-delete-desc');
       const btn = document.getElementById('confirm-delete-btn');
-      if (tEl) tEl.textContent = title;
-      if (dEl) dEl.textContent = desc;
+      if (titleEl) titleEl.textContent = title;
+      if (descEl) descEl.textContent = desc;
       if (btn) {
         btn.onclick = async () => {
           const fn = pendingDeleteAction;
@@ -1058,17 +1051,25 @@ service cloud.firestore {
       document.getElementById('confirm-delete-modal')?.classList.add('hidden');
     };
 
-    function activateFallbackMode(permissionIssue = false) {
+    function activateFallbackMode(isPermissionDenied = false) {
       useLocalFallback = true;
       const banner = document.getElementById('demo-mode-banner');
+      const bannerText = document.getElementById('demo-banner-text');
       const badge = document.getElementById('db-mode-badge');
-      if (banner) banner.classList.remove('hidden');
       if (badge) {
-        badge.textContent = permissionIssue ? 'Regeln prüfen' : 'Lokal-Vorschau';
+        badge.textContent = 'Vorschau-Modus';
         badge.className = 'hidden sm:inline-flex text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0';
       }
-      allThreads = [...DEMO_THREADS];
-      renderSubforums();
+      if (banner) {
+        banner.classList.remove('hidden');
+        if (bannerText && isPermissionDenied) {
+          bannerText.innerHTML = '<strong class="text-amber-300">Firestore-Regeln prüfen:</strong> Lesezugriff wurde von Firebase blockiert. Bitte klicke in der Firebase-Konsole unter <em>Firestore Database &rarr; Regeln</em> auf <strong>Veröffentlichen</strong>.';
+        }
+      }
+      if (allThreads.length === 0) {
+        allThreads = [...DEMO_THREADS];
+      }
+      renderCategoryTabs();
       applyForumFilters();
     }
 
@@ -2169,9 +2170,121 @@ service cloud.firestore {
     };
 
     // =========================================================================
+    // PWA MANIFEST, ICONS & INSTALLATIONS-PROMPT
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    function createPngIconDataUrl(size) {
+      return new Promise((resolve) => {
+        const svgMarkup = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 256 256">
+            <rect width="256" height="256" rx="54" fill="#0f172a"/>
+            <path d="M 128 24 A 104 104 0 1 0 128 232" fill="none" stroke="#f97316" stroke-width="12" stroke-linecap="round"/>
+            <path d="M 134 24 A 104 104 0 0 1 134 232" fill="none" stroke="#38bdf8" stroke-width="12" stroke-linecap="round"/>
+            <circle cx="128" cy="128" r="78" fill="#0b1322" stroke="#94a3b8" stroke-width="10"/>
+            <text x="128" y="118" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="38" fill="#ffffff">SS</text>
+            <text x="128" y="166" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="52" fill="#f97316">50</text>
+          </svg>
+        `.trim();
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, size, size);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.onerror = () => resolve('');
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
+      });
+    }
+
+    async function setupPwaSupport() {
+      try {
+        const [icon192, icon512] = await Promise.all([
+          createPngIconDataUrl(192),
+          createPngIconDataUrl(512)
+        ]);
+
+        const appleLink = document.getElementById('apple-touch-icon-link');
+        if (appleLink && icon192) appleLink.href = icon192;
+
+        const icons = [];
+        if (icon192) icons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' });
+        if (icon512) icons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' });
+
+        const baseUrl = window.location.href.split('#')[0].split('?')[0];
+        const manifest = {
+          name: 'ScootSpec 50 Forum',
+          short_name: 'ScootSpec Forum',
+          description: 'Schrauber-Community, Fehlerdiagnose & Setups für 50ccm Roller',
+          start_url: baseUrl,
+          scope: baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1),
+          display: 'standalone',
+          background_color: '#0a1020',
+          theme_color: '#0f172a',
+          icons
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) {
+          manifestLink.href = URL.createObjectURL(manifestBlob);
+        }
+
+        if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+          const swCode = `
+            self.addEventListener('install', (e) => self.skipWaiting());
+            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (err) {
+        // PWA-Setup optional halten
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('pwa-install-btn');
+      if (btn) {
+        btn.classList.remove('hidden');
+        btn.classList.add('inline-flex');
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('pwa-install-btn');
+      if (btn) {
+        btn.classList.add('hidden');
+        btn.classList.remove('inline-flex');
+      }
+      showToast('ScootSpec 50 Forum wurde installiert!');
+    });
+
+    window.triggerPwaInstall = async function() {
+      if (!deferredInstallPrompt) {
+        showToast('Öffne im Browser das Menü und wähle „App installieren“ bzw. „Zum Startbildschirm“.');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+    };
+
+    // =========================================================================
     // INIT
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
+      setupPwaSupport();
       renderSubforums();
       renderCategoryTabs();
       setStrokeFilter('ALL');
@@ -2183,19 +2296,13 @@ service cloud.firestore {
           applyForumFilters();
         });
       }
-      ['edit-post-modal', 'new-thread-modal', 'auth-modal', 'firebase-setup-modal', 'rules-modal', 'legal-modal', 'image-lightbox-modal', 'confirm-delete-modal', 'role-manager-modal'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.addEventListener('click', (e) => {
-            if (e.target === el) {
-              if (id === 'edit-post-modal') closeEditPostModal();
-              else if (id === 'image-lightbox-modal') closeImageLightbox();
-              else if (id === 'confirm-delete-modal') closeConfirmDeleteModal();
-              else if (id === 'role-manager-modal') closeRoleManagerModal();
-              else el.classList.add('hidden');
-            }
-          });
-        }
+
+      ['auth-modal', 'new-thread-modal', 'edit-post-modal', 'firebase-setup-modal', 'rules-modal', 'legal-modal', 'image-lightbox-modal', 'confirm-delete-modal', 'role-manager-modal'].forEach((modalId) => {
+        document.getElementById(modalId)?.addEventListener('click', (e) => {
+          if (e.target.id === modalId) {
+            e.target.classList.add('hidden');
+          }
+        });
       });
 
       initFirebase();
