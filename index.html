@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScootSpec 50 Forum – Schrauber-Community, Setups &amp; Technik</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            workshop: {
+              bg: '#0f172a',
+              card: '#1e293b',
+              border: '#334155',
+              accent2t: '#f97316',
+              accent4t: '#38bdf8',
+              ok: '#10b981'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(249, 115, 22, 0.09), transparent 24rem),
+        radial-gradient(circle at 88% 92%, rgba(14, 165, 233, 0.07), transparent 26rem),
+        #0a1020;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .fade-in { animation: fadeIn 0.2s ease-out forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-up { animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .thread-card {
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .thread-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(2, 6, 23, 0.28);
+    }
+    .forum-quote {
+      border-left: 3px solid #f97316;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 0.65rem 0.85rem;
+      border-radius: 0.75rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+    button {
+      transition-property: color, background-color, border-color, opacity, transform, box-shadow;
+      transition-duration: 160ms;
+      transition-timing-function: ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+
+  <!-- ======================================================================= -->
+  <!-- TOP HEADER BAR                                                          -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" onclick="closeThreadView()" class="w-11 h-11 rounded-xl overflow-hidden shadow-lg shadow-orange-500/20 border border-slate-700/80 shrink-0 text-left">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" class="w-full h-full">
+            <defs>
+              <linearGradient id="ss-bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#17253a"/>
+                <stop offset="100%" stop-color="#0b1322"/>
+              </linearGradient>
+              <linearGradient id="ss-orange" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fb923c"/>
+                <stop offset="100%" stop-color="#ea580c"/>
+              </linearGradient>
+              <linearGradient id="ss-steel" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f1f5f9"/>
+                <stop offset="50%" stop-color="#94a3b8"/>
+                <stop offset="100%" stop-color="#475569"/>
+              </linearGradient>
+              <linearGradient id="ss-blue" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+            </defs>
+            <rect width="256" height="256" rx="54" fill="url(#ss-bg)"/>
+            <path d="M 128 24 A 104 104 0 1 0 128 232" fill="none" stroke="url(#ss-orange)" stroke-width="10" stroke-linecap="round"/>
+            <path d="M 134 24 A 104 104 0 0 1 134 232" fill="none" stroke="url(#ss-blue)" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="128" cy="128" r="82" fill="#0f172a" stroke="url(#ss-steel)" stroke-width="12" stroke-dasharray="14 8"/>
+            <circle cx="128" cy="128" r="68" fill="#0f172a" stroke="#334155" stroke-width="3"/>
+            <g transform="translate(166, 78) rotate(36)">
+              <rect x="-22" y="-36" width="44" height="54" rx="5" fill="url(#ss-steel)" stroke="#0f172a" stroke-width="3"/>
+              <line x1="-22" y1="-22" x2="22" y2="-22" stroke="#0f172a" stroke-width="3"/>
+              <line x1="-22" y1="-13" x2="22" y2="-13" stroke="#0f172a" stroke-width="3"/>
+              <circle cx="0" cy="2" r="8" fill="#0f172a" stroke="#cbd5e1" stroke-width="2.5"/>
+              <rect x="-8" y="18" width="16" height="44" rx="4" fill="#94a3b8" stroke="#0f172a" stroke-width="2.5"/>
+            </g>
+            <g stroke="url(#ss-orange)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="#0f172a">
+              <circle cx="164" cy="176" r="22" fill="#0b1322" stroke="#f97316" stroke-width="6"/>
+              <circle cx="164" cy="176" r="9" fill="#334155" stroke="none"/>
+              <circle cx="80" cy="176" r="24" fill="#0b1322" stroke="#f97316" stroke-width="6"/>
+              <circle cx="80" cy="176" r="10" fill="#334155" stroke="none"/>
+              <path d="M 76 164 L 88 100 L 116 88 L 122 104 L 106 146 L 136 146 L 148 118 L 194 114 L 178 156 L 112 168 Z"/>
+              <path d="M 134 116 C 148 104, 178 104, 194 112 L 184 122 L 142 124 Z" fill="#1e293b"/>
+              <path d="M 88 94 L 104 78 L 134 80" fill="none"/>
+              <polygon points="88,116 105,112 100,128 85,126" fill="#f8fafc" stroke="none"/>
+              <path d="M 150 174 L 190 164 L 192 174 L 154 182 Z" fill="#475569" stroke="#cbd5e1" stroke-width="2.5"/>
+            </g>
+            <text x="196" y="148" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" fill="#f97316" stroke="#0b1322" stroke-width="5" paint-order="stroke">50</text>
+          </svg>
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 onclick="closeThreadView()" class="cursor-pointer text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight truncate">
+              ScootSpec <span class="text-orange-500">50</span> Forum
+            </h1>
+            <span id="db-mode-badge" class="hidden sm:inline-flex text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+              Firebase Live
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 font-medium truncate">Community, Schrauber-Hilfe &amp; Setups</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="https://kay-development.github.io/Scootspec50/" target="_blank" rel="noopener noreferrer"
+           class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl border border-slate-700 transition">
+          <span>&larr; Technik-App</span>
+        </a>
+
+        <div id="auth-user-chip" class="hidden items-center gap-2 bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5">
+          <span id="auth-user-avatar" class="w-6 h-6 rounded-full bg-orange-500/20 border border-orange-500/40 text-orange-400 text-xs font-extrabold flex items-center justify-center">S</span>
+          <span id="auth-user-name" class="text-xs font-bold text-white max-w-[110px] truncate">Schrauber</span>
+          <button onclick="logoutUser()" class="text-[11px] font-semibold text-slate-400 hover:text-red-400 ml-1 transition">Logout</button>
+        </div>
+
+        <button id="auth-login-btn" onclick="openAuthModal('login')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+          Anmelden
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN FORUM CONTAINER                                                    -->
+  <!-- ======================================================================= -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-5 space-y-5">
+
+    <!-- Hinweis-Banner bei fehlenden Firestore-Regeln -->
+    <div id="demo-mode-banner" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-2.5 text-xs text-amber-100 leading-relaxed">
+        <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <p id="demo-banner-text">
+          <strong class="text-amber-300">Vorschau-Modus:</strong> Bitte stelle sicher, dass in Firebase unter <em>Firestore Database &rarr; Regeln</em> die Sicherheitsregeln veröffentlicht sind.
+        </p>
+      </div>
+      <button onclick="openFirebaseSetupModal()" class="shrink-0 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-bold px-3 py-1.5 rounded-xl transition">
+        Firebase-Regeln anzeigen
+      </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW A: FOREN-ÜBERSICHT & UNTERFOREN                                  -->
+    <!-- ===================================================================== -->
+    <div id="forum-overview-view" class="space-y-5 fade-in">
+
+      <!-- Suchleiste & Neues Thema Button -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+          </svg>
+          <input id="forum-search-input" type="text" placeholder="Themen, Roller-Modell, Vergaser, Zündkerze oder Symptom durchsuchen..."
+            class="w-full bg-slate-800/90 border border-slate-700 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 rounded-2xl pl-11 pr-4 py-3 text-sm text-white placeholder-slate-400 outline-none transition" />
+        </div>
+        <button onclick="handleNewThreadClick()" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold px-5 py-3 rounded-2xl shadow-lg shadow-orange-500/20 transition shrink-0 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>Neues Thema erstellen</span>
+        </button>
+      </div>
+
+      <!-- Kategorie-Filter -->
+      <div id="category-tabs" class="flex items-center gap-2 max-sm:overflow-x-auto max-sm:pr-6 sm:flex-wrap no-scrollbar pb-1"></div>
+
+      <!-- Takt-, Plattform- & Sortier-Filter -->
+      <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold uppercase text-slate-400 mr-1">Filter:</span>
+          <button data-stroke-filter="ALL" onclick="setStrokeFilter('ALL')" class="stroke-chip text-xs font-bold px-3 py-1 rounded-full transition">Alle</button>
+          <button data-stroke-filter="2T" onclick="setStrokeFilter('2T')" class="stroke-chip text-xs font-bold px-3 py-1 rounded-full transition">2-Takt</button>
+          <button data-stroke-filter="4T" onclick="setStrokeFilter('4T')" class="stroke-chip text-xs font-bold px-3 py-1 rounded-full transition">4-Takt</button>
+
+          <select id="platform-filter" onchange="applyForumFilters()" class="ml-1 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-200 outline-none focus:border-orange-500">
+            <option value="ALL">Alle Motor-Plattformen</option>
+            <option value="Minarelli">Minarelli (Yamaha / MBK / Aprilia)</option>
+            <option value="Piaggio">Piaggio / Gilera / Vespa Modern</option>
+            <option value="Peugeot">Peugeot (Speedfight / JetForce / Kisbee)</option>
+            <option value="GY6">China 4-Takt GY6 (139QMB)</option>
+            <option value="Kymco / SYM">Kymco / SYM / Honda</option>
+            <option value="CPI / Keeway">CPI / Keeway / Generic / Explorer</option>
+            <option value="Vespa Classic">Vespa Classic (PK / V50)</option>
+            <option value="Simson">Simson (SR50 / Schwalbe KR51)</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="thread-count-label" class="text-xs font-semibold text-slate-400">Lade Themen...</span>
+          <select id="sort-filter" onchange="applyForumFilters()" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-200 outline-none focus:border-orange-500">
+            <option value="newest">Neueste zuerst</option>
+            <option value="likes">Meiste Hilfreich-Votes</option>
+            <option value="replies">Meiste Antworten</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Themen-Liste -->
+      <div id="threads-list" class="space-y-3"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW B: VOLLBILD-THEMENANSICHT (ECHTES 2-SPALTEN-FORUM)               -->
+    <!-- ===================================================================== -->
+    <div id="thread-detail-view" class="hidden space-y-4 fade-in">
+      <!-- Breadcrumb / Zurück-Navigation -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800/70 border border-slate-700/80 rounded-2xl px-4 py-2.5 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <button type="button" onclick="closeThreadView()" class="inline-flex items-center gap-1.5 font-extrabold text-orange-400 hover:text-orange-300 transition shrink-0">
+            <span>&larr; Zurück zur Übersicht</span>
+          </button>
+          <span class="text-slate-600">/</span>
+          <span id="breadcrumb-category" class="font-semibold text-slate-300 truncate">Kategorie</span>
+        </div>
+        <button type="button" onclick="scrollToReplyEditor()" class="bg-orange-500 hover:bg-orange-600 text-white font-extrabold px-3 py-1.5 rounded-xl transition shrink-0">
+          + Beitrag antworten
+        </button>
+      </div>
+
+      <!-- Themen-Kopfzeile -->
+      <div id="detail-thread-header" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 sm:p-5"></div>
+
+      <!-- Foren-Beiträge (#1 OP + alle Antworten im 2-Spalten-Layout) -->
+      <div id="detail-posts-stream" class="space-y-3.5"></div>
+
+      <!-- Großer Antwort-Editor -->
+      <div id="reply-form-area" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 sm:p-5 space-y-3"></div>
+    </div>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- FOOTER                                                                  -->
+  <!-- ======================================================================= -->
+  <footer class="border-t border-slate-800 bg-slate-900/80 mt-12">
+    <div class="max-w-5xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>100 % kostenlos, werbefrei &amp; unabhängig – Community von <strong class="text-slate-200">ScootSpec 50</strong></span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button onclick="openRulesModal()" class="text-slate-300 hover:text-orange-400 font-semibold transition">Forenregeln &amp; StVZO</button>
+        <span>&bull;</span>
+        <button onclick="openFirebaseSetupModal()" class="text-slate-300 hover:text-orange-400 font-semibold transition">Firebase-Setup</button>
+        <span>&bull;</span>
+        <button onclick="openLegalModal()" class="text-slate-300 hover:text-orange-400 font-semibold transition">Impressum &amp; Datenschutz</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: ANMELDUNG / REGISTRIERUNG                                      -->
+  <!-- ======================================================================= -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-3xl p-6 space-y-4 slide-up shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="auth-modal-title" class="text-base font-extrabold text-white">Im Forum anmelden</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Schrauber-Account für Beiträge &amp; Antworten</p>
+        </div>
+        <button onclick="closeAuthModal()" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white" aria-label="Schließen">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1 bg-slate-800 p-1 rounded-2xl border border-slate-700">
+        <button id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-xs font-bold bg-orange-500 text-white transition">Anmelden</button>
+        <button id="auth-tab-register" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition">Registrieren</button>
+      </div>
+
+      <form id="auth-form" onsubmit="submitAuthForm(event)" class="space-y-3 text-xs">
+        <div id="auth-nickname-field" class="hidden">
+          <label class="block text-slate-300 font-bold mb-1">Schrauber-Name (Nickname)</label>
+          <input id="auth-nickname-input" type="text" maxlength="28" placeholder="z. B. AeroxSchrauber99"
+            class="w-full bg-slate-800 border border-slate-700 focus:border-orange-500 rounded-xl px-3.5 py-2.5 text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">E-Mail-Adresse</label>
+          <input id="auth-email-input" type="email" required placeholder="name@beispiel.de"
+            class="w-full bg-slate-800 border border-slate-700 focus:border-orange-500 rounded-xl px-3.5 py-2.5 text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Passwort (mind. 6 Zeichen)</label>
+          <input id="auth-password-input" type="password" required minlength="6" placeholder="••••••••"
+            class="w-full bg-slate-800 border border-slate-700 focus:border-orange-500 rounded-xl px-3.5 py-2.5 text-white outline-none" />
+        </div>
+        <button type="submit" id="auth-submit-btn" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-3 rounded-xl shadow-md shadow-orange-500/20 transition">
+          Jetzt anmelden
+        </button>
+      </form>
+
+      <div class="flex items-center justify-between pt-1 text-[11px] text-slate-400">
+        <button type="button" onclick="resetUserPassword()" class="hover:text-orange-400 underline">Passwort vergessen?</button>
+        <span>Kostenlos &amp; ohne Werbung</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: NEUES THEMA ERSTELLEN                                          -->
+  <!-- ======================================================================= -->
+  <div id="new-thread-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-xl bg-slate-900 border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 space-y-4 slide-up shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Neues Thema erstellen</h3>
+          <p class="text-xs text-slate-400">Beschreibe dein Anliegen oder Setup möglichst genau</p>
+        </div>
+        <button onclick="closeNewThreadModal()" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white" aria-label="Schließen">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="submitNewThread(event)" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Titel des Beitrags *</label>
+          <input id="thread-title-input" type="text" required minlength="3" maxlength="120" placeholder="z. B. Yamaha Aerox 50 LC dreht nach Sportauspuff-Umbau zu hoch"
+            class="w-full bg-slate-800 border border-slate-700 focus:border-orange-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-bold mb-1">Kategorie *</label>
+            <select id="thread-category-input" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-orange-500">
+              <option value="2-Takt Technik">2-Takt Technik</option>
+              <option value="4-Takt Technik">4-Takt Technik</option>
+              <option value="Vergaser & Variomatik">Vergaser &amp; Variomatik</option>
+              <option value="Fehlerdiagnose">Fehlerdiagnose</option>
+              <option value="Vespa & Simson">Vespa &amp; Simson</option>
+              <option value="Recht & 25 km/h">Recht &amp; 25 km/h</option>
+              <option value="70ccm Race">70ccm Race &amp; Privatgelände</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-300 font-bold mb-1">Motortyp *</label>
+            <select id="thread-stroke-input" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-orange-500">
+              <option value="2T">2-Takter</option>
+              <option value="4T">4-Takter</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-bold mb-1">Motor-Plattform *</label>
+            <select id="thread-platform-input" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-orange-500">
+              <option value="Minarelli">Minarelli (Yamaha / MBK / Aprilia)</option>
+              <option value="Piaggio">Piaggio / Gilera / Vespa Modern</option>
+              <option value="Peugeot">Peugeot (Speedfight / JetForce / Kisbee)</option>
+              <option value="GY6">China 4-Takt GY6 (139QMB)</option>
+              <option value="Kymco / SYM">Kymco / SYM / Honda</option>
+              <option value="CPI / Keeway">CPI / Keeway / Generic / Explorer</option>
+              <option value="Vespa Classic">Vespa Classic (PK / V50)</option>
+              <option value="Simson">Simson (SR50 / Schwalbe KR51)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-300 font-bold mb-1">Roller-Modell &amp; Baujahr (optional)</label>
+            <input id="thread-model-input" type="text" maxlength="60" placeholder="z. B. Piaggio NRG Power DD (2012)"
+              class="w-full bg-slate-800 border border-slate-700 focus:border-orange-500 rounded-xl px-3.5 py-2.5 text-white outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Beschreibung / Setup-Details *</label>
+          <textarea id="thread-content-input" rows="5" required minlength="5" maxlength="4000" placeholder="Beschreibe dein Problem, aktuelle Hauptdüse, Variomatikrollen, Zündkerzenbild und was du bereits geprüft hast..."
+            class="w-full bg-slate-800 border border-slate-700 focus:border-orange-500 rounded-xl p-3 text-sm text-white outline-none leading-relaxed"></textarea>
+        </div>
+
+        <!-- Foto-Anhänge für Neues Thema -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="block text-slate-300 font-bold">Fotos anhängen (optional, z. B. Zündkerzenbild)</label>
+            <span class="text-[11px] text-slate-400">Max. 3 Bilder (JPG/PNG/WebP)</span>
+          </div>
+          <label class="cursor-pointer flex items-center justify-center gap-2 w-full bg-slate-800 hover:bg-slate-700/80 border border-dashed border-slate-600 hover:border-orange-500 rounded-xl p-3 text-xs font-bold text-slate-200 transition">
+            <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span>Bilder auswählen oder vom Handy aufnehmen</span>
+            <input id="thread-images-input" type="file" accept="image/*" multiple onchange="handleImageSelection(event, 'thread')" class="hidden" />
+          </label>
+          <div id="thread-images-preview" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-[11px] text-slate-400 leading-relaxed">
+          Hinweis: Bitte beachte &sect; 19 Abs. 2 StVZO. Tuning-Themen jenseits der 45/50/60-km/h-Zulassung gehören ausschließlich in die Kategorie <strong class="text-slate-200">&bdquo;70ccm Race &amp; Privatgelände&ldquo;</strong>.
+        </div>
+
+        <button type="submit" id="submit-thread-btn" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-3 rounded-xl shadow-lg shadow-orange-500/20 transition">
+          Thema im Forum veröffentlichen
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 3: BEITRAG BEARBEITEN                                             -->
+  <!-- ======================================================================= -->
+  <div id="edit-post-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-3xl p-5 sm:p-6 space-y-4 slide-up shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="edit-modal-title" class="text-base font-extrabold text-white">Beitrag bearbeiten</h3>
+        <button onclick="closeEditPostModal()" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white" aria-label="Schließen">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="submitEditPost(event)" class="space-y-3 text-xs">
+        <div id="edit-title-wrapper">
+          <label class="block text-slate-300 font-bold mb-1">Titel</label>
+          <input id="edit-post-title" type="text" maxlength="120" class="w-full bg-slate-800 border border-slate-700 focus:border-orange-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Beitragstext</label>
+          <textarea id="edit-post-content" rows="5" required maxlength="4000" class="w-full bg-slate-800 border border-slate-700 focus:border-orange-500 rounded-xl p-3 text-sm text-white outline-none leading-relaxed"></textarea>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeEditPostModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2.5 rounded-xl transition">Abbrechen</button>
+          <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-extrabold px-5 py-2.5 rounded-xl transition">Änderungen speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 4: FIREBASE SETUP & SICHERHEITSREGELN                             -->
+  <!-- ======================================================================= -->
+  <div id="firebase-setup-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xl bg-slate-900 border border-slate-700 rounded-3xl p-5 sm:p-6 space-y-4 slide-up shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Firebase-Konfiguration &amp; Firestore-Regeln</h3>
+        <button onclick="closeFirebaseSetupModal()" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white" aria-label="Schließen">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <p>Das Projekt <strong class="text-white">scootspec50-forum</strong> ist bereits im Code verknüpft. Hinterlege in der Firebase-Konsole unter <strong class="text-white">Firestore Database &rarr; Regeln</strong> diese Regeln und klicke auf <strong class="text-orange-400">Veröffentlichen</strong>:</p>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-200">Firestore Security Rules:</span>
+            <button onclick="copyFirestoreRules()" class="text-orange-400 hover:text-orange-300 font-bold underline">Regeln kopieren</button>
+          </div>
+          <pre id="firestore-rules-code" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] text-emerald-300 overflow-x-auto leading-relaxed">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /threads/{threadId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        &amp;&amp; request.resource.data.title is string
+        &amp;&amp; request.resource.data.title.size() &gt;= 3
+        &amp;&amp; request.resource.data.body is string
+        &amp;&amp; request.resource.data.body.size() &gt;= 5;
+      allow update: if request.auth != null;
+      allow delete: if request.auth != null &amp;&amp; request.auth.uid == resource.data.authorId;
+
+      match /replies/{replyId} {
+        allow read: if true;
+        allow create: if request.auth != null
+          &amp;&amp; request.resource.data.body is string
+          &amp;&amp; request.resource.data.body.size() &gt;= 2;
+        allow update: if request.auth != null &amp;&amp; request.auth.uid == resource.data.authorId;
+        allow delete: if request.auth != null &amp;&amp; request.auth.uid == resource.data.authorId;
+      }
+    }
+  }
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 5: FORENREGELN & IMPRESSUM                                        -->
+  <!-- ======================================================================= -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-3xl p-5 space-y-3 slide-up shadow-2xl max-h-[85vh] overflow-y-auto text-xs text-slate-300 leading-relaxed">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Forenregeln &amp; StVZO-Hinweis</h3>
+        <button onclick="document.getElementById('rules-modal').classList.add('hidden')" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white" aria-label="Schließen">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p><strong class="text-white">1. Respektvoller Umgang:</strong> Wir helfen uns gegenseitig – egal ob kompletter Schrauber-Anfänger mit China-4T oder erfahrener 2T-Tuner.</p>
+      <p><strong class="text-white">2. StVZO &amp; 25-km/h-Mofa-Recht:</strong> Das Entfernen von Drosseln oder der Einbau nicht zugelassener Bauteile (z. B. 70ccm) führt im öffentlichen Straßenverkehr zum Erlöschen der Betriebserlaubnis (&sect; 19 Abs. 2 StVZO) und Fahren ohne Fahrerlaubnis (&sect; 21 StVG). Entsprechende Setups sind ausschließlich für Rennstrecke &amp; Privatgelände gedacht.</p>
+      <p><strong class="text-white">3. Keine Werbung / Kein Spam:</strong> Kommerzielle Eigenwerbung und illegale Angebote werden entfernt.</p>
+    </div>
+  </div>
+
+  <div id="legal-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-3xl p-5 space-y-3 slide-up shadow-2xl max-h-[85vh] overflow-y-auto text-xs text-slate-300 leading-relaxed">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Impressum &amp; Datenschutz</h3>
+        <button onclick="document.getElementById('legal-modal').classList.add('hidden')" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white" aria-label="Schließen">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p><strong class="text-white">Verantwortlich für den Inhalt:</strong><br/>Kay Steudel &bull; E-Mail: <a href="mailto:steudel-kay@proton.me" class="text-orange-400 underline">steudel-kay@proton.me</a></p>
+      <p><strong class="text-white">Datenschutzhinweis (DSGVO):</strong><br/>Diese Plattform ist 100 % kostenlos, werbefrei und nutzt keine Marketing-Tracker. Bei Registrierung und Erstellung von Forenbeiträgen werden E-Mail-Adresse, gewählter Schrauber-Name sowie deine Beiträge über Google Firebase (Authentication &amp; Cloud Firestore) verarbeitet.</p>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 6: BILD-VOLLBILDANSICHT (LIGHTBOX)                                -->
+  <!-- ======================================================================= -->
+  <div id="image-lightbox-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="relative max-w-4xl w-full flex flex-col items-center gap-3">
+      <button type="button" onclick="closeImageLightbox()" class="self-end bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+        &#10005; Schließen
+      </button>
+      <img id="lightbox-img" src="" alt="Vergrößerter Anhang" class="max-h-[80vh] w-auto max-w-full rounded-2xl border border-slate-700 shadow-2xl object-contain" />
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 7: BESTÄTIGUNG FÜR BEITRAG LÖSCHEN                                -->
+  <!-- ======================================================================= -->
+  <div id="confirm-delete-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-3xl p-5 space-y-4 slide-up shadow-2xl text-xs">
+      <h3 id="confirm-delete-title" class="text-base font-extrabold text-white">Beitrag löschen?</h3>
+      <p id="confirm-delete-desc" class="text-slate-300 leading-relaxed">Möchtest du diesen Eintrag wirklich unwiderruflich entfernen?</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeConfirmDeleteModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2.5 rounded-xl transition">Abbrechen</button>
+        <button type="button" id="confirm-delete-btn" class="bg-red-500 hover:bg-red-600 text-white font-extrabold px-4 py-2.5 rounded-xl transition">Ja, löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-800 border border-slate-600 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2">
+    <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-msg">Gespeichert</span>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- FIREBASE SDK & FORUM LOGIK                                              -->
+  <!-- ======================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      updateProfile,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      getDocs,
+      onSnapshot,
+      serverTimestamp,
+      arrayUnion,
+      arrayRemove,
+      increment
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyANbzcs3q7iODifgUkBkX_YIFjnbD3u0LA",
+      authDomain: "scootspec50-forum.firebaseapp.com",
+      projectId: "scootspec50-forum",
+      storageBucket: "scootspec50-forum.firebasestorage.app",
+      messagingSenderId: "554228569176",
+      appId: "1:554228569176:web:5b399b2166bc968a67262d"
+    };
+
+    const SUBFORUMS = [
+      { id: '2-Takt Technik', label: '2-Takt Technik', desc: 'Zylinder, Membran, Ölpumpe & Auspuff', badge: '2T', color: 'text-orange-400' },
+      { id: '4-Takt Technik', label: '4-Takt Technik', desc: 'GY6 139QMB, Piaggio i-get, Ventilspiel', badge: '4T', color: 'text-sky-400' },
+      { id: 'Vergaser & Variomatik', label: 'Vergaser & Variomatik', desc: 'Hauptdüsen, Kerzenbild & Rollengewichte', badge: 'Setup', color: 'text-amber-400' },
+      { id: 'Fehlerdiagnose', label: 'Fehlerdiagnose', desc: 'Startprobleme, Zündfunke, Falschluft', badge: 'Hilfe', color: 'text-emerald-400' },
+      { id: 'Vespa & Simson', label: 'Vespa & Simson', desc: 'PK 50, V50, Schwalbe KR51 & SR50', badge: 'Klassik', color: 'text-purple-400' },
+      { id: 'Recht & 25 km/h', label: 'Recht & 25 km/h', desc: 'StVZO, Mofa-Prüfbescheinigung & Papiere', badge: 'StVZO', color: 'text-slate-300' },
+      { id: '70ccm Race', label: '70ccm Race', desc: 'Midrace & High-End (nur Rennstrecke)', badge: 'Race', color: 'text-red-400' }
+    ];
+
+    const DEMO_THREADS = [
+      {
+        id: 'demo-1',
+        title: 'Yamaha Aerox 50 (Minarelli LC) hat Anfahrschwäche bis 25 km/h',
+        category: 'Vergaser & Variomatik',
+        stroke: '2T',
+        platform: 'Minarelli',
+        model: 'Yamaha Aerox 50 (SA14)',
+        content: 'Moin zusammen, mein Aerox (komplett Serie bis auf offenen Auspuff mit E-Nummer) kommt beim Anfahren bis ca. 25 km/h nur sehr träge weg, danach zieht er sauber durch bis Tacho 58. Aktuell sind noch die originalen 5,5 g Rollen drin. Sollte ich auf 4,7 g oder 5,0 g runtergehen und muss die Hauptdüse auch angepasst werden?',
+        images: [],
+        authorId: 'demo-user-1',
+        authorName: 'MinarelliSchrauber',
+        createdAtMs: Date.now() - 1000 * 60 * 60 * 3,
+        likes: ['u1', 'u2', 'u3', 'u4'],
+        replyCount: 2,
+        solvedReplyId: 'demo-rep-1'
+      },
+      {
+        id: 'demo-2',
+        title: 'Rex RS 450 (GY6 139QMB) springt kalt nur mit Startpilot an – Ventilspiel?',
+        category: 'Fehlerdiagnose',
+        stroke: '4T',
+        platform: 'GY6',
+        model: 'Rex RS 450 (2009)',
+        content: 'Hallo Community, mein 4-Takt China-Roller hat jetzt 8.400 km gelaufen. Seit es morgens kälter ist, orgelt er ewig und springt ohne Startpilot nicht an. Zündfunke ist da, E-Choke wurde schon getauscht. Kann ein zu enges Ventilspiel die Ursache sein?',
+        images: [],
+        authorId: 'demo-user-2',
+        authorName: 'GY6_Bastler',
+        createdAtMs: Date.now() - 1000 * 60 * 60 * 14,
+        likes: ['u1', 'u2', 'u3', 'u4', 'u5', 'u6'],
+        replyCount: 1,
+        solvedReplyId: 'demo-rep-3'
+      }
+    ];
+
+    const DEMO_REPLIES = {
+      'demo-1': [
+        {
+          id: 'demo-rep-1',
+          authorId: 'demo-mod',
+          authorName: 'WerkstattProfi',
+          content: 'Bei einem Sportauspuff verlagert sich das Leistungsband nach oben. Geh bei den Variomatikrollen auf 4,7–5,0 g runter und verbaue eine 4–5 Nummern größere Hauptdüse, damit er obenrum nicht abmagert. Danach nach kurzer Vollgasfahrt das Kerzenbild (rehbraun) prüfen!',
+          images: [],
+          createdAtMs: Date.now() - 1000 * 60 * 60 * 2.5
+        },
+        {
+          id: 'demo-rep-2',
+          authorId: 'demo-user-1',
+          authorName: 'MinarelliSchrauber',
+          content: 'Danke dir! Mit 4,8 g Rollen und HD 66 statt 62 zieht er jetzt ohne Loch direkt sauber durch.',
+          images: [],
+          createdAtMs: Date.now() - 1000 * 60 * 60 * 1.2
+        }
+      ],
+      'demo-2': [
+        {
+          id: 'demo-rep-3',
+          authorId: 'demo-mod',
+          authorName: 'WerkstattProfi',
+          content: 'Klassiker beim GY6 139QMB! Wenn sich die Ventile einarbeiten, wird das Spiel zu null und das Einlassventil schließt kalt nicht mehr dicht (Kompressionsverlust). Stell Einlass auf 0,08 mm und Auslass auf 0,10 mm im kalten Zustand ein.',
+          images: [],
+          createdAtMs: Date.now() - 1000 * 60 * 60 * 12
+        }
+      ]
+    };
+
+    let app = null;
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let authMode = 'login';
+    let allThreads = [];
+    let filteredThreads = [];
+    let activeThreadId = null;
+    let activeReplies = [];
+    let unsubscribeThreads = null;
+    let unsubscribeReplies = null;
+    let useLocalFallback = false;
+    let editTarget = null;
+    let pendingDeleteAction = null;
+    let pendingThreadImages = [];
+    let pendingReplyImages = [];
+
+    const forumFilters = {
+      search: '',
+      category: 'ALL',
+      stroke: 'ALL',
+      platform: 'ALL',
+      sort: 'newest'
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const dot = document.getElementById('toast-dot');
+      const label = document.getElementById('toast-msg');
+      if (!toast || !dot || !label) return;
+      label.textContent = msg;
+      dot.className = `w-2 h-2 rounded-full ${isError ? 'bg-red-400' : 'bg-emerald-400'}`;
+      toast.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+
+    function formatRelativeTime(ms) {
+      const diff = Math.max(1, Math.floor((Date.now() - (ms || Date.now())) / 1000));
+      if (diff < 60) return 'Gerade eben';
+      if (diff < 3600) return `vor ${Math.floor(diff / 60)} Min.`;
+      if (diff < 86400) return `vor ${Math.floor(diff / 3600)} Std.`;
+      const days = Math.floor(diff / 86400);
+      return days === 1 ? 'Gestern' : `vor ${days} Tagen`;
+    }
+
+    function getUserForumRank(authorId) {
+      const threadCount = allThreads.filter(t => t.authorId === authorId).length;
+      if (authorId === 'demo-mod' || threadCount >= 5) {
+        return { label: 'Werkstatt-Meister', badge: 'bg-orange-500/20 text-orange-300 border-orange-500/40' };
+      }
+      if (threadCount >= 2) {
+        return { label: 'Erfahrener Schrauber', badge: 'bg-sky-500/20 text-sky-300 border-sky-500/40' };
+      }
+      return { label: 'Schrauber-Mitglied', badge: 'bg-slate-800 text-slate-300 border-slate-700' };
+    }
+
+    function formatPostContentHtml(rawText) {
+      const escaped = escapeHtml(rawText || '');
+      return escaped.replace(/&gt; ([^\n]+)(\n|$)/g, '<div class="forum-quote">&bdquo;$1&ldquo;</div>');
+    }
+
+    function canDeleteOwnItem(authorId) {
+      if (!currentUser || !authorId) return false;
+      return currentUser.uid === authorId;
+    }
+
+    // =========================================================================
+    // BILD-KOMPRIMIERUNG, ANHANG-VORSCHAU & LIGHTBOX
+    // =========================================================================
+    function compressImageFile(file, maxDim = 1024, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Datei konnte nicht gelesen werden'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Ungültiges Bildformat'));
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({ name: file.name || 'foto.jpg', dataUrl });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleImageSelection = async function(event, target) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = '';
+      if (!files.length) return;
+
+      const list = target === 'thread' ? pendingThreadImages : pendingReplyImages;
+      const remaining = 3 - list.length;
+      if (remaining <= 0) {
+        showToast('Maximal 3 Bilder pro Beitrag möglich.', true);
+        return;
+      }
+
+      const toProcess = files.slice(0, remaining);
+      for (const file of toProcess) {
+        if (!file.type.startsWith('image/')) continue;
+        try {
+          const compressed = await compressImageFile(file);
+          if (compressed.dataUrl.length > 350000) {
+            showToast(`Bild "${file.name}" ist zu groß – bitte kleineres Foto wählen.`, true);
+            continue;
+          }
+          list.push(compressed);
+        } catch (err) {
+          showToast('Bild konnte nicht verarbeitet werden.', true);
+        }
+      }
+      renderPendingImages(target);
+    };
+
+    window.removePendingImage = function(target, index) {
+      if (target === 'thread') {
+        pendingThreadImages.splice(index, 1);
+      } else {
+        pendingReplyImages.splice(index, 1);
+      }
+      renderPendingImages(target);
+    };
+
+    function renderPendingImages(target) {
+      const list = target === 'thread' ? pendingThreadImages : pendingReplyImages;
+      const box = document.getElementById(target === 'thread' ? 'thread-images-preview' : 'reply-images-preview');
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = list.map((img, idx) => `
+        <div class="relative group rounded-xl overflow-hidden border border-slate-700 bg-slate-900 aspect-square">
+          <img src="${img.dataUrl}" alt="${escapeHtml(img.name)}" class="w-full h-full object-cover" />
+          <button type="button" onclick="removePendingImage('${target}', ${idx})"
+                  class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-950/85 hover:bg-red-500 text-white text-xs font-extrabold flex items-center justify-center transition"
+                  title="Bild entfernen">&#10005;</button>
+        </div>
+      `).join('');
+    }
+
+    function renderPostAttachments(images) {
+      if (!Array.isArray(images) || images.length === 0) return '';
+      return `
+        <div class="mt-3 pt-3 border-t border-slate-700/50 space-y-1.5">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Angehängte Fotos (${images.length}) &ndash; zum Vergrößern antippen</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            ${images.map((img, idx) => {
+              const src = typeof img === 'string' ? img : (img.dataUrl || '');
+              const name = typeof img === 'object' && img.name ? img.name : `Foto ${idx + 1}`;
+              if (!src) return '';
+              return `
+                <button type="button" onclick="openImageLightbox('${src.replace(/'/g, "\\'")}')"
+                        class="group relative rounded-xl overflow-hidden border border-slate-700 hover:border-orange-500 bg-slate-950 aspect-video transition">
+                  <img src="${src}" alt="${escapeHtml(name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" />
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    window.openImageLightbox = function(src) {
+      const modal = document.getElementById('image-lightbox-modal');
+      const img = document.getElementById('lightbox-img');
+      if (!modal || !img || !src) return;
+      img.src = src;
+      modal.classList.remove('hidden');
+    };
+
+    window.closeImageLightbox = function() {
+      const modal = document.getElementById('image-lightbox-modal');
+      const img = document.getElementById('lightbox-img');
+      if (modal) modal.classList.add('hidden');
+      if (img) img.src = '';
+    };
+
+    function openConfirmDeleteModal(title, desc, onConfirm) {
+      pendingDeleteAction = onConfirm;
+      const tEl = document.getElementById('confirm-delete-title');
+      const dEl = document.getElementById('confirm-delete-desc');
+      const btn = document.getElementById('confirm-delete-btn');
+      if (tEl) tEl.textContent = title;
+      if (dEl) dEl.textContent = desc;
+      if (btn) {
+        btn.onclick = async () => {
+          const fn = pendingDeleteAction;
+          closeConfirmDeleteModal();
+          if (typeof fn === 'function') await fn();
+        };
+      }
+      document.getElementById('confirm-delete-modal')?.classList.remove('hidden');
+    }
+
+    window.closeConfirmDeleteModal = function() {
+      pendingDeleteAction = null;
+      document.getElementById('confirm-delete-modal')?.classList.add('hidden');
+    };
+
+    function activateFallbackMode(permissionIssue = false) {
+      useLocalFallback = true;
+      const banner = document.getElementById('demo-mode-banner');
+      const badge = document.getElementById('db-mode-badge');
+      if (banner) banner.classList.remove('hidden');
+      if (badge) {
+        badge.textContent = permissionIssue ? 'Regeln prüfen' : 'Lokal-Vorschau';
+        badge.className = 'hidden sm:inline-flex text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0';
+      }
+      allThreads = [...DEMO_THREADS];
+      renderSubforums();
+      applyForumFilters();
+    }
+
+    // =========================================================================
+    // FIREBASE INITIALISIERUNG & ECHTZEIT-DATEN
+    // =========================================================================
+    function initFirebase() {
+      try {
+        app = initializeApp(FIREBASE_CONFIG);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          updateAuthUI();
+          if (activeThreadId) {
+            renderThreadDetailHeader();
+            renderThreadDetailBody();
+            renderReplyFormArea();
+          }
+        });
+
+        subscribeToThreads();
+      } catch (err) {
+        activateFallbackMode(false);
+      }
+    }
+
+    function subscribeToThreads() {
+      if (!db) return;
+      if (unsubscribeThreads) unsubscribeThreads();
+      const threadsRef = collection(db, 'threads');
+      unsubscribeThreads = onSnapshot(threadsRef, (snapshot) => {
+        useLocalFallback = false;
+        const banner = document.getElementById('demo-mode-banner');
+        const badge = document.getElementById('db-mode-badge');
+        if (banner) banner.classList.add('hidden');
+        if (badge) {
+          badge.textContent = 'Firebase Live';
+          badge.className = 'hidden sm:inline-flex text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0';
+        }
+
+        allThreads = snapshot.docs.map(d => {
+          const data = d.data();
+          const createdMs = data.createdAt?.toMillis ? data.createdAt.toMillis() : (data.createdAtMs || data.createdAt || Date.now());
+          return {
+            id: d.id,
+            ...data,
+            content: data.content || data.body || '',
+            images: Array.isArray(data.images) ? data.images : [],
+            createdAtMs: createdMs
+          };
+        });
+        renderSubforums();
+        applyForumFilters();
+        if (activeThreadId) {
+          renderThreadDetailHeader();
+          renderThreadDetailBody();
+        }
+      }, (error) => {
+        activateFallbackMode(error?.code === 'permission-denied');
+      });
+    }
+
+    function updateAuthUI() {
+      const chip = document.getElementById('auth-user-chip');
+      const loginBtn = document.getElementById('auth-login-btn');
+      const nameEl = document.getElementById('auth-user-name');
+      const avatarEl = document.getElementById('auth-user-avatar');
+
+      if (currentUser) {
+        const display = currentUser.displayName || currentUser.email?.split('@')[0] || 'Schrauber';
+        if (nameEl) nameEl.textContent = display;
+        if (avatarEl) avatarEl.textContent = display.charAt(0).toUpperCase();
+        chip?.classList.remove('hidden');
+        chip?.classList.add('flex');
+        loginBtn?.classList.add('hidden');
+      } else {
+        chip?.classList.add('hidden');
+        chip?.classList.remove('flex');
+        loginBtn?.classList.remove('hidden');
+      }
+      applyForumFilters();
+    }
+
+    // =========================================================================
+    // AUTHENTIFIZIERUNG (LOGIN, REGISTRIERUNG, PASSWORT-RESET)
+    // =========================================================================
+    window.openAuthModal = function(mode = 'login') {
+      switchAuthTab(mode);
+      document.getElementById('auth-modal')?.classList.remove('hidden');
+    };
+
+    window.closeAuthModal = function() {
+      document.getElementById('auth-modal')?.classList.add('hidden');
+    };
+
+    window.switchAuthTab = function(mode) {
+      authMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('auth-modal-title').textContent = isReg ? 'Neuen Schrauber-Account erstellen' : 'Im Forum anmelden';
+      document.getElementById('auth-submit-btn').textContent = isReg ? 'Kostenlos registrieren' : 'Jetzt anmelden';
+      document.getElementById('auth-nickname-field').classList.toggle('hidden', !isReg);
+
+      document.getElementById('auth-tab-login').className = `py-2 rounded-xl text-xs font-bold transition ${!isReg ? 'bg-orange-500 text-white' : 'text-slate-300 hover:text-white'}`;
+      document.getElementById('auth-tab-register').className = `py-2 rounded-xl text-xs font-bold transition ${isReg ? 'bg-orange-500 text-white' : 'text-slate-300 hover:text-white'}`;
+    };
+
+    window.submitAuthForm = async function(event) {
+      event.preventDefault();
+      const email = document.getElementById('auth-email-input').value.trim();
+      const password = document.getElementById('auth-password-input').value;
+      const nickname = document.getElementById('auth-nickname-input').value.trim();
+      const btn = document.getElementById('auth-submit-btn');
+
+      if (!auth) {
+        showToast('Firebase Authentication ist nicht verfügbar', true);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Bitte warten...';
+
+      try {
+        if (authMode === 'register') {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const finalName = nickname || email.split('@')[0];
+          await updateProfile(cred.user, { displayName: finalName });
+          currentUser = auth.currentUser;
+          updateAuthUI();
+          showToast(`Willkommen im Forum, ${finalName}!`);
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          showToast('Erfolgreich angemeldet');
+        }
+        closeAuthModal();
+      } catch (err) {
+        let msg = 'Anmeldung fehlgeschlagen.';
+        if (err.code === 'auth/email-already-in-use') msg = 'Diese E-Mail-Adresse ist bereits registriert.';
+        else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') msg = 'E-Mail oder Passwort ist falsch.';
+        else if (err.code === 'auth/weak-password') msg = 'Passwort muss mindestens 6 Zeichen haben.';
+        showToast(msg, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = authMode === 'register' ? 'Kostenlos registrieren' : 'Jetzt anmelden';
+      }
+    };
+
+    window.resetUserPassword = async function() {
+      const email = document.getElementById('auth-email-input').value.trim();
+      if (!email) {
+        showToast('Bitte gib oben deine E-Mail-Adresse ein', true);
+        return;
+      }
+      if (!auth) return;
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showToast('Passwort-Reset-Link wurde per E-Mail gesendet');
+      } catch (err) {
+        showToast('Reset-E-Mail konnte nicht gesendet werden', true);
+      }
+    };
+
+    window.logoutUser = async function() {
+      if (auth && currentUser) {
+        await signOut(auth);
+        showToast('Abgemeldet');
+      }
+    };
+
+    // =========================================================================
+    // UNTERFOREN, KATEGORIEN, FILTER & THEMEN-LISTE
+    // =========================================================================
+    function renderSubforums() {
+      // Kompakte Ansicht: Unterforen-Kacheln entfernt, Kategorie-Tabs übernehmen die Auswahl
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById('category-tabs');
+      if (!container) return;
+      const cats = ['ALL', ...SUBFORUMS.map(s => s.id)];
+      container.innerHTML = cats.map(cat => {
+        const active = forumFilters.category === cat;
+        const count = cat === 'ALL' ? allThreads.length : allThreads.filter(t => t.category === cat).length;
+        const label = cat === 'ALL' ? `Alle Themen (${count})` : `${cat} (${count})`;
+        return `
+          <button onclick="selectCategory('${escapeHtml(cat)}')"
+            class="whitespace-nowrap shrink-0 text-xs font-bold px-3.5 py-2 rounded-full border transition ${
+              active
+                ? 'bg-orange-500 text-white border-orange-400 shadow-sm shadow-orange-500/20'
+                : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
+            }">
+            ${escapeHtml(label)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.selectCategory = function(cat) {
+      forumFilters.category = cat;
+      renderSubforums();
+      renderCategoryTabs();
+      applyForumFilters();
+    };
+
+    window.setStrokeFilter = function(stroke) {
+      forumFilters.stroke = stroke;
+      document.querySelectorAll('.stroke-chip').forEach(btn => {
+        const active = btn.dataset.strokeFilter === stroke;
+        btn.className = `stroke-chip text-xs font-bold px-3 py-1 rounded-full transition border ${
+          active
+            ? 'bg-orange-500 text-white border-orange-400'
+            : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-700'
+        }`;
+      });
+      applyForumFilters();
+    };
+
+    window.applyForumFilters = function() {
+      const q = forumFilters.search.trim().toLowerCase();
+      const platform = document.getElementById('platform-filter')?.value || 'ALL';
+      const sort = document.getElementById('sort-filter')?.value || 'newest';
+      forumFilters.platform = platform;
+      forumFilters.sort = sort;
+
+      filteredThreads = allThreads.filter(t => {
+        if (forumFilters.category !== 'ALL' && t.category !== forumFilters.category) return false;
+        if (forumFilters.stroke !== 'ALL' && t.stroke !== forumFilters.stroke) return false;
+        if (platform !== 'ALL' && t.platform !== platform) return false;
+        if (q) {
+          const hay = `${t.title} ${t.content} ${t.model || ''} ${t.platform} ${t.category} ${t.authorName}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filteredThreads.sort((a, b) => {
+        if (sort === 'likes') return (b.likes?.length || 0) - (a.likes?.length || 0);
+        if (sort === 'replies') return (b.replyCount || 0) - (a.replyCount || 0);
+        return (b.createdAtMs || 0) - (a.createdAtMs || 0);
+      });
+
+      renderThreadsList();
+    };
+
+    function renderThreadsList() {
+      const list = document.getElementById('threads-list');
+      const countLabel = document.getElementById('thread-count-label');
+      if (!list || !countLabel) return;
+
+      countLabel.textContent = `${filteredThreads.length} ${filteredThreads.length === 1 ? 'Thema' : 'Themen'}`;
+
+      if (filteredThreads.length === 0) {
+        list.innerHTML = `
+          <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-8 text-center space-y-2.5">
+            <p class="text-sm font-extrabold text-white">Noch keine Themen in dieser Auswahl</p>
+            <p class="text-xs text-slate-400">Starte jetzt die erste Diskussion oder setze deine Filter zurück.</p>
+            <button onclick="handleNewThreadClick()" class="mt-2 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+              + Neues Thema starten
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = filteredThreads.map(t => {
+        const is2T = t.stroke === '2T';
+        const strokeBadge = is2T
+          ? 'bg-orange-500/15 text-orange-400 border-orange-500/30'
+          : 'bg-sky-500/15 text-sky-400 border-sky-500/30';
+        const isSolved = Boolean(t.solvedReplyId);
+        return `
+          <article onclick="openThreadView('${escapeHtml(t.id)}')" class="thread-card cursor-pointer bg-slate-800/90 hover:bg-slate-800 border border-slate-700/90 hover:border-orange-500/60 rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${strokeBadge}">${escapeHtml(t.stroke)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700">${escapeHtml(t.platform)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 text-slate-400 border border-slate-700">${escapeHtml(t.category)}</span>
+                ${isSolved ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">&check; Gelöst</span>` : ''}
+              </div>
+              <span class="text-[11px] text-slate-400 shrink-0">${formatRelativeTime(t.createdAtMs)}</span>
+            </div>
+
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-white leading-snug">${escapeHtml(t.title)}</h2>
+              ${t.model ? `<div class="text-[11px] font-semibold text-orange-400/90 mt-0.5">Roller: ${escapeHtml(t.model)}</div>` : ''}
+              <p class="text-xs text-slate-300 line-clamp-2 mt-1 leading-relaxed">${escapeHtml(t.content)}</p>
+            </div>
+
+            <div class="pt-2.5 border-t border-slate-700/60 flex items-center justify-between text-xs text-slate-400">
+              <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-md bg-slate-900 border border-slate-700 text-[10px] font-extrabold text-slate-200 flex items-center justify-center">
+                  ${escapeHtml((t.authorName || 'S').charAt(0).toUpperCase())}
+                </span>
+                <span>von <strong class="text-slate-200">${escapeHtml(t.authorName || 'Schrauber')}</strong></span>
+              </div>
+              <div class="flex items-center gap-3 font-bold">
+                ${Array.isArray(t.images) && t.images.length ? `<span class="text-sky-400">Foto (${t.images.length})</span>` : ''}
+                <span class="text-emerald-400">&#9650; ${t.likes?.length || 0} Hilfreich</span>
+                <span class="text-slate-300">${t.replyCount || 0} Antworten</span>
+                ${canDeleteOwnItem(t.authorId) ? `
+                  <button type="button" onclick="deleteThread('${escapeHtml(t.id)}', event)" class="text-[11px] font-bold text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 px-2 py-0.5 rounded-lg transition">
+                    Löschen
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // NEUES THEMA ERSTELLEN
+    // =========================================================================
+    window.handleNewThreadClick = function() {
+      if (!currentUser) {
+        showToast('Bitte melde dich zuerst an, um ein Thema zu erstellen');
+        openAuthModal('login');
+        return;
+      }
+      document.getElementById('thread-title-input').value = '';
+      document.getElementById('thread-model-input').value = '';
+      document.getElementById('thread-content-input').value = '';
+      pendingThreadImages = [];
+      renderPendingImages('thread');
+      document.getElementById('new-thread-modal')?.classList.remove('hidden');
+    };
+
+    window.closeNewThreadModal = function() {
+      document.getElementById('new-thread-modal')?.classList.add('hidden');
+    };
+
+    window.submitNewThread = async function(event) {
+      event.preventDefault();
+      if (!currentUser) return;
+
+      const title = document.getElementById('thread-title-input').value.trim();
+      const category = document.getElementById('thread-category-input').value;
+      const stroke = document.getElementById('thread-stroke-input').value;
+      const platform = document.getElementById('thread-platform-input').value;
+      const model = document.getElementById('thread-model-input').value.trim();
+      const content = document.getElementById('thread-content-input').value.trim();
+      if (title.length < 3 || content.length < 5) return;
+
+      const btn = document.getElementById('submit-thread-btn');
+      btn.disabled = true;
+      btn.textContent = 'Wird veröffentlicht...';
+
+      const authorName = currentUser.displayName || currentUser.email?.split('@')[0] || 'Schrauber';
+      const attachedImages = [...pendingThreadImages];
+
+      if (useLocalFallback || !db) {
+        const localNew = {
+          id: `local-${Date.now()}`,
+          title,
+          category,
+          stroke,
+          platform,
+          model,
+          content,
+          body: content,
+          images: attachedImages,
+          authorId: currentUser.uid,
+          authorName,
+          createdAtMs: Date.now(),
+          likes: [],
+          replyCount: 0,
+          solvedReplyId: null
+        };
+        allThreads.unshift(localNew);
+        DEMO_REPLIES[localNew.id] = [];
+        pendingThreadImages = [];
+        renderSubforums();
+        applyForumFilters();
+        closeNewThreadModal();
+        btn.disabled = false;
+        btn.textContent = 'Thema im Forum veröffentlichen';
+        showToast('Thema im lokalen Vorschau-Modus erstellt!');
+        openThreadView(localNew.id);
+        return;
+      }
+
+      try {
+        const docRef = await addDoc(collection(db, 'threads'), {
+          title,
+          category,
+          stroke,
+          platform,
+          model,
+          content,
+          body: content,
+          images: attachedImages,
+          authorId: currentUser.uid,
+          authorName,
+          createdAt: serverTimestamp(),
+          createdAtMs: Date.now(),
+          likes: [],
+          replyCount: 0,
+          solvedReplyId: null
+        });
+        pendingThreadImages = [];
+        closeNewThreadModal();
+        showToast('Dein Thema ist jetzt online!');
+        openThreadView(docRef.id);
+      } catch (err) {
+        showToast('Fehler beim Speichern. Bitte Firestore-Regeln prüfen.', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Thema im Forum veröffentlichen';
+      }
+    };
+
+    // =========================================================================
+    // VOLLBILD-THEMENANSICHT (ECHTES 2-SPALTEN-FORUM)
+    // =========================================================================
+    window.openThreadView = function(threadId) {
+      activeThreadId = threadId;
+      const t = allThreads.find(item => item.id === threadId);
+      if (!t) return;
+
+      document.getElementById('forum-overview-view')?.classList.add('hidden');
+      document.getElementById('thread-detail-view')?.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      renderThreadDetailHeader();
+      renderReplyFormArea();
+
+      if (unsubscribeReplies) unsubscribeReplies();
+
+      if (useLocalFallback || !db) {
+        activeReplies = [...(DEMO_REPLIES[threadId] || [])];
+        renderThreadDetailBody();
+      } else {
+        const repliesRef = collection(db, 'threads', threadId, 'replies');
+        unsubscribeReplies = onSnapshot(repliesRef, (snap) => {
+          activeReplies = snap.docs
+            .map(d => {
+              const data = d.data();
+              const ms = data.createdAt?.toMillis ? data.createdAt.toMillis() : (data.createdAtMs || data.createdAt || Date.now());
+              return {
+                id: d.id,
+                ...data,
+                content: data.content || data.body || '',
+                images: Array.isArray(data.images) ? data.images : [],
+                createdAtMs: ms
+              };
+            })
+            .sort((a, b) => a.createdAtMs - b.createdAtMs);
+          renderThreadDetailHeader();
+          renderThreadDetailBody();
+        }, () => {
+          activeReplies = [];
+          renderThreadDetailBody();
+        });
+      }
+    };
+
+    window.closeThreadView = function() {
+      activeThreadId = null;
+      activeReplies = [];
+      if (unsubscribeReplies) {
+        unsubscribeReplies();
+        unsubscribeReplies = null;
+      }
+      document.getElementById('thread-detail-view')?.classList.add('hidden');
+      document.getElementById('forum-overview-view')?.classList.remove('hidden');
+    };
+
+    window.scrollToReplyEditor = function() {
+      const el = document.getElementById('reply-form-area');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const input = document.getElementById('reply-input');
+      if (input) input.focus();
+    };
+
+    function renderThreadDetailHeader() {
+      const t = allThreads.find(item => item.id === activeThreadId);
+      const header = document.getElementById('detail-thread-header');
+      const crumb = document.getElementById('breadcrumb-category');
+      if (!t || !header) return;
+
+      if (crumb) crumb.textContent = t.category || 'Forum';
+      const is2T = t.stroke === '2T';
+      const totalPosts = 1 + activeReplies.length;
+
+      header.innerHTML = `
+        <div class="space-y-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${is2T ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' : 'bg-sky-500/20 text-sky-400 border border-sky-500/30'}">${escapeHtml(t.stroke)}</span>
+            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700">${escapeHtml(t.platform)}</span>
+            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-slate-400 border border-slate-700">${escapeHtml(t.category)}</span>
+            ${t.solvedReplyId ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">&check; Gelöst</span>` : ''}
+          </div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-white leading-snug">${escapeHtml(t.title)}</h1>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+            ${t.model ? `<span>Roller: <strong class="text-orange-400">${escapeHtml(t.model)}</strong></span>` : ''}
+            <span>Gestartet ${formatRelativeTime(t.createdAtMs)}</span>
+            <span><strong class="text-slate-200">${totalPosts}</strong> ${totalPosts === 1 ? 'Beitrag' : 'Beiträge'} im Thema</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderThreadDetailBody() {
+      const t = allThreads.find(item => item.id === activeThreadId);
+      const stream = document.getElementById('detail-posts-stream');
+      if (!t || !stream) return;
+
+      const userLiked = currentUser && Array.isArray(t.likes) && t.likes.includes(currentUser.uid);
+      const isThreadAuthor = currentUser && currentUser.uid === t.authorId;
+
+      const renderPostCard = ({ postNumber, authorId, authorName, createdAtMs, content, images, edited, isOp, isSolution, footerHtml }) => {
+        const rank = getUserForumRank(authorId);
+        return `
+          <article class="${isSolution ? 'bg-emerald-950/25 border-emerald-500/45' : 'bg-slate-800/90 border-slate-700'} border rounded-2xl overflow-hidden flex flex-col sm:flex-row">
+            <!-- Linke Autor-Spalte -->
+            <aside class="sm:w-48 bg-slate-900/75 border-b sm:border-b-0 sm:border-r border-slate-700/80 p-3.5 flex sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-2.5 shrink-0">
+              <div class="flex sm:flex-col items-center sm:items-start gap-2.5">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-orange-500/20 border border-orange-500/40 text-orange-400 text-base sm:text-lg font-black flex items-center justify-center shrink-0">
+                  ${escapeHtml((authorName || 'S').charAt(0).toUpperCase())}
+                </div>
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold text-white break-all">${escapeHtml(authorName || 'Schrauber')}</div>
+                  <span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${rank.badge}">
+                    ${escapeHtml(rank.label)}
+                  </span>
+                </div>
+              </div>
+              <div class="flex sm:flex-col items-end sm:items-start gap-1 text-[10px]">
+                ${isOp ? `<span class="font-extrabold px-2 py-0.5 rounded-md bg-orange-500/15 text-orange-300 border border-orange-500/30">Themenstarter</span>` : ''}
+                ${isSolution ? `<span class="font-extrabold px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950">&check; Lösung</span>` : ''}
+              </div>
+            </aside>
+
+            <!-- Rechte Beitrags-Spalte -->
+            <div class="flex-1 p-4 flex flex-col justify-between gap-4 min-w-0">
+              <div>
+                <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-700/60 text-[11px] text-slate-400">
+                  <span>Veröffentlicht ${formatRelativeTime(createdAtMs)}${edited ? ' <em class="text-slate-500">(bearbeitet)</em>' : ''}</span>
+                  <span class="font-mono font-bold text-slate-500">#${postNumber}</span>
+                </div>
+                <div class="text-xs sm:text-sm text-slate-100 whitespace-pre-line leading-relaxed break-words">${formatPostContentHtml(content)}</div>
+                ${renderPostAttachments(images)}
+              </div>
+
+              <div class="pt-3 border-t border-slate-700/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+                ${footerHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      };
+
+      const opCardHtml = renderPostCard({
+        postNumber: 1,
+        authorId: t.authorId,
+        authorName: t.authorName,
+        createdAtMs: t.createdAtMs,
+        content: t.content,
+        images: t.images,
+        edited: t.edited,
+        isOp: true,
+        isSolution: false,
+        footerHtml: `
+          <button type="button" onclick="toggleThreadLike('${escapeHtml(t.id)}')"
+            class="inline-flex items-center gap-1.5 font-bold px-3 py-1.5 rounded-xl border transition ${
+              userLiked
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                : 'bg-slate-900 hover:bg-slate-700 text-slate-300 border-slate-700'
+            }">
+            <span>&#9650; Hilfreich (${t.likes?.length || 0})</span>
+          </button>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="quotePost('${escapeHtml(t.authorName || 'Schrauber')}', '${escapeHtml(t.content).replace(/'/g, '&#39;')}')"
+              class="text-xs font-bold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-xl transition">
+              &ldquo; Zitieren
+            </button>
+            ${isThreadAuthor ? `
+              <button type="button" onclick="openEditThreadModal('${escapeHtml(t.id)}')"
+                class="text-xs font-bold text-sky-300 hover:text-sky-200 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 px-3 py-1.5 rounded-xl transition">
+                Bearbeiten
+              </button>
+              <button type="button" onclick="deleteThread('${escapeHtml(t.id)}')"
+                class="text-xs font-bold text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 px-3 py-1.5 rounded-xl transition">
+                Thema löschen
+              </button>
+            ` : ''}
+          </div>
+        `
+      });
+
+      const repliesHtml = activeReplies.length === 0
+        ? `<div class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-6 text-center text-xs text-slate-400">Noch keine Antworten vorhanden. Schreib unten den ersten hilfreichen Schrauber-Tipp!</div>`
+        : activeReplies.map((rep, idx) => {
+            const isSolution = t.solvedReplyId === rep.id;
+            const isRepAuthor = currentUser && currentUser.uid === rep.authorId;
+            return renderPostCard({
+              postNumber: idx + 2,
+              authorId: rep.authorId,
+              authorName: rep.authorName,
+              createdAtMs: rep.createdAtMs,
+              content: rep.content,
+              images: rep.images,
+              edited: rep.edited,
+              isOp: rep.authorId === t.authorId,
+              isSolution,
+              footerHtml: `
+                <div>
+                  ${isThreadAuthor ? `
+                    <button type="button" onclick="markAsSolution('${escapeHtml(t.id)}', '${escapeHtml(rep.id)}')"
+                      class="text-xs font-bold px-3 py-1.5 rounded-xl border transition ${
+                        isSolution
+                          ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                          : 'bg-slate-900 hover:bg-slate-700 text-slate-300 border-slate-700'
+                      }">
+                      ${isSolution ? '&check; Als Lösung markiert' : 'Als Lösung markieren'}
+                    </button>
+                  ` : ''}
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="quotePost('${escapeHtml(rep.authorName || 'Schrauber')}', '${escapeHtml(rep.content).replace(/'/g, '&#39;')}')"
+                    class="text-xs font-bold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-xl transition">
+                    &ldquo; Zitieren
+                  </button>
+                  ${isRepAuthor ? `
+                    <button type="button" onclick="openEditReplyModal('${escapeHtml(rep.id)}')"
+                      class="text-xs font-bold text-sky-300 hover:text-sky-200 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 px-3 py-1.5 rounded-xl transition">
+                      Bearbeiten
+                    </button>
+                    <button type="button" onclick="deleteReply('${escapeHtml(t.id)}', '${escapeHtml(rep.id)}')"
+                      class="text-xs font-bold text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 px-3 py-1.5 rounded-xl transition">
+                      Löschen
+                    </button>
+                  ` : ''}
+                </div>
+              `
+            });
+          }).join('');
+
+      stream.innerHTML = opCardHtml + repliesHtml;
+    }
+
+    function renderReplyFormArea() {
+      const area = document.getElementById('reply-form-area');
+      if (!area) return;
+
+      if (!currentUser) {
+        area.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-extrabold text-white">Du möchtest auf dieses Thema antworten?</div>
+              <p class="text-xs text-slate-400 mt-0.5">Melde dich kurz mit deinem Schrauber-Konto an, um mitzudiskutieren.</p>
+            </div>
+            <button onclick="openAuthModal('login')" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold px-5 py-2.5 rounded-xl transition shrink-0">
+              Zum Antworten anmelden
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      area.innerHTML = `
+        <form onsubmit="submitReply(event)" class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Deine Antwort schreiben</h3>
+            <span class="text-[11px] text-slate-400">Angemeldet als <strong class="text-white">${escapeHtml(currentUser.displayName || currentUser.email?.split('@')[0] || 'Schrauber')}</strong></span>
+          </div>
+          <textarea id="reply-input" rows="4" required minlength="2" maxlength="2500" placeholder="Schreibe deine ausführliche Antwort, Messwerte oder Setup-Empfehlung..."
+            class="w-full bg-slate-900 border border-slate-700 focus:border-orange-500 rounded-2xl p-3.5 text-xs sm:text-sm text-white outline-none leading-relaxed"></textarea>
+          <div id="reply-images-preview" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="cursor-pointer inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
+              <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>Foto anhängen (max. 3)</span>
+              <input id="reply-images-input" type="file" accept="image/*" multiple onchange="handleImageSelection(event, 'reply')" class="hidden" />
+            </label>
+            <button type="submit" id="reply-submit-btn" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold px-5 py-3 rounded-xl shadow-md shadow-orange-500/20 transition">
+              Antwort veröffentlichen
+            </button>
+          </div>
+        </form>
+      `;
+      renderPendingImages('reply');
+    }
+
+    window.quotePost = function(author, rawText) {
+      if (!currentUser) {
+        showToast('Bitte melde dich zuerst an, um zu zitieren');
+        openAuthModal('login');
+        return;
+      }
+      const input = document.getElementById('reply-input');
+      if (!input) return;
+      const snippet = String(rawText || '').replace(/\s+/g, ' ').trim().slice(0, 180);
+      const quoteLine = `> ${author}: ${snippet}${snippet.length >= 180 ? '...' : ''}\n\n`;
+      input.value = quoteLine + input.value;
+      scrollToReplyEditor();
+    };
+
+    window.submitReply = async function(event) {
+      event.preventDefault();
+      if (!currentUser || !activeThreadId) return;
+
+      const input = document.getElementById('reply-input');
+      const content = input?.value.trim() || '';
+      if (content.length < 2) return;
+
+      const btn = document.getElementById('reply-submit-btn');
+      if (btn) btn.disabled = true;
+
+      const authorName = currentUser.displayName || currentUser.email?.split('@')[0] || 'Schrauber';
+      const attachedImages = [...pendingReplyImages];
+
+      if (useLocalFallback || !db) {
+        const rep = {
+          id: `rep-${Date.now()}`,
+          authorId: currentUser.uid,
+          authorName,
+          content,
+          body: content,
+          images: attachedImages,
+          createdAtMs: Date.now()
+        };
+        DEMO_REPLIES[activeThreadId] = DEMO_REPLIES[activeThreadId] || [];
+        DEMO_REPLIES[activeThreadId].push(rep);
+        activeReplies = [...DEMO_REPLIES[activeThreadId]];
+        const t = allThreads.find(item => item.id === activeThreadId);
+        if (t) t.replyCount = activeReplies.length;
+        pendingReplyImages = [];
+        if (input) input.value = '';
+        renderPendingImages('reply');
+        renderThreadDetailHeader();
+        renderThreadDetailBody();
+        applyForumFilters();
+        showToast('Antwort im Vorschau-Modus gespeichert');
+        if (btn) btn.disabled = false;
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, 'threads', activeThreadId, 'replies'), {
+          content,
+          body: content,
+          images: attachedImages,
+          authorId: currentUser.uid,
+          authorName,
+          createdAt: serverTimestamp(),
+          createdAtMs: Date.now()
+        });
+        await updateDoc(doc(db, 'threads', activeThreadId), {
+          replyCount: increment(1)
+        });
+        pendingReplyImages = [];
+        if (input) input.value = '';
+        renderPendingImages('reply');
+        showToast('Antwort veröffentlicht!');
+      } catch (err) {
+        showToast('Antwort konnte nicht gespeichert werden', true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+
+    // =========================================================================
+    // BEITRÄGE BEARBEITEN, LÖSCHEN, LIKES & LÖSUNGS-MARKIERUNG
+    // =========================================================================
+    window.openEditThreadModal = function(threadId) {
+      const t = allThreads.find(item => item.id === threadId);
+      if (!t || !currentUser || currentUser.uid !== t.authorId) return;
+      editTarget = { type: 'thread', threadId };
+      document.getElementById('edit-modal-title').textContent = 'Thema bearbeiten';
+      document.getElementById('edit-title-wrapper').classList.remove('hidden');
+      document.getElementById('edit-post-title').value = t.title || '';
+      document.getElementById('edit-post-content').value = t.content || '';
+      document.getElementById('edit-post-modal')?.classList.remove('hidden');
+    };
+
+    window.openEditReplyModal = function(replyId) {
+      const rep = activeReplies.find(item => item.id === replyId);
+      if (!rep || !currentUser || currentUser.uid !== rep.authorId) return;
+      editTarget = { type: 'reply', threadId: activeThreadId, replyId };
+      document.getElementById('edit-modal-title').textContent = 'Antwort bearbeiten';
+      document.getElementById('edit-title-wrapper').classList.add('hidden');
+      document.getElementById('edit-post-content').value = rep.content || '';
+      document.getElementById('edit-post-modal')?.classList.remove('hidden');
+    };
+
+    window.closeEditPostModal = function() {
+      editTarget = null;
+      document.getElementById('edit-post-modal')?.classList.add('hidden');
+    };
+
+    window.submitEditPost = async function(event) {
+      event.preventDefault();
+      if (!editTarget || !currentUser) return;
+      const newContent = document.getElementById('edit-post-content').value.trim();
+      const newTitle = document.getElementById('edit-post-title').value.trim();
+      if (!newContent) return;
+
+      if (editTarget.type === 'thread') {
+        if (newTitle.length < 3) return;
+        if (useLocalFallback || !db) {
+          const t = allThreads.find(item => item.id === editTarget.threadId);
+          if (t) {
+            t.title = newTitle;
+            t.content = newContent;
+            t.body = newContent;
+            t.edited = true;
+          }
+          renderThreadDetailHeader();
+          renderThreadDetailBody();
+          applyForumFilters();
+          closeEditPostModal();
+          showToast('Thema aktualisiert');
+          return;
+        }
+        try {
+          await updateDoc(doc(db, 'threads', editTarget.threadId), {
+            title: newTitle,
+            content: newContent,
+            body: newContent,
+            edited: true
+          });
+          closeEditPostModal();
+          showToast('Thema aktualisiert');
+        } catch (err) {
+          showToast('Änderungen konnten nicht gespeichert werden', true);
+        }
+      } else if (editTarget.type === 'reply') {
+        if (useLocalFallback || !db) {
+          const rep = activeReplies.find(item => item.id === editTarget.replyId);
+          if (rep) {
+            rep.content = newContent;
+            rep.body = newContent;
+            rep.edited = true;
+          }
+          renderThreadDetailBody();
+          closeEditPostModal();
+          showToast('Antwort aktualisiert');
+          return;
+        }
+        try {
+          await updateDoc(doc(db, 'threads', editTarget.threadId, 'replies', editTarget.replyId), {
+            content: newContent,
+            body: newContent,
+            edited: true
+          });
+          closeEditPostModal();
+          showToast('Antwort aktualisiert');
+        } catch (err) {
+          showToast('Antwort konnte nicht aktualisiert werden', true);
+        }
+      }
+    };
+
+    window.deleteThread = function(threadId, event = null) {
+      if (event) event.stopPropagation();
+      const t = allThreads.find(item => item.id === threadId);
+      if (!t || !currentUser || currentUser.uid !== t.authorId) {
+        showToast('Du kannst nur deine eigenen Beiträge löschen.', true);
+        return;
+      }
+
+      openConfirmDeleteModal(
+        'Thema endgültig löschen?',
+        'Dieses Thema inklusive aller Antworten und Fotos wird dauerhaft entfernt.',
+        async () => {
+          if (useLocalFallback || !db) {
+            allThreads = allThreads.filter(item => item.id !== threadId);
+            delete DEMO_REPLIES[threadId];
+            if (activeThreadId === threadId) closeThreadView();
+            renderSubforums();
+            applyForumFilters();
+            showToast('Thema gelöscht');
+            return;
+          }
+
+          try {
+            const repliesSnap = await getDocs(collection(db, 'threads', threadId, 'replies'));
+            await Promise.all(repliesSnap.docs.map(r => deleteDoc(r.ref)));
+            await deleteDoc(doc(db, 'threads', threadId));
+            if (activeThreadId === threadId) closeThreadView();
+            showToast('Dein Thema wurde gelöscht');
+          } catch (err) {
+            showToast('Löschen fehlgeschlagen. Bitte Berechtigung prüfen.', true);
+          }
+        }
+      );
+    };
+
+    window.deleteReply = function(threadId, replyId) {
+      const rep = activeReplies.find(item => item.id === replyId);
+      if (!rep || !currentUser || currentUser.uid !== rep.authorId) {
+        showToast('Du kannst nur deine eigenen Antworten löschen.', true);
+        return;
+      }
+
+      openConfirmDeleteModal(
+        'Antwort löschen?',
+        'Möchtest du deine Antwort wirklich entfernen?',
+        async () => {
+          if (useLocalFallback || !db) {
+            DEMO_REPLIES[threadId] = (DEMO_REPLIES[threadId] || []).filter(item => item.id !== replyId);
+            activeReplies = [...DEMO_REPLIES[threadId]];
+            const t = allThreads.find(item => item.id === threadId);
+            if (t) {
+              t.replyCount = activeReplies.length;
+              if (t.solvedReplyId === replyId) t.solvedReplyId = null;
+            }
+            renderThreadDetailHeader();
+            renderThreadDetailBody();
+            applyForumFilters();
+            showToast('Antwort gelöscht');
+            return;
+          }
+
+          try {
+            await deleteDoc(doc(db, 'threads', threadId, 'replies', replyId));
+            const t = allThreads.find(item => item.id === threadId);
+            const updates = { replyCount: increment(-1) };
+            if (t && t.solvedReplyId === replyId) {
+              updates.solvedReplyId = null;
+            }
+            await updateDoc(doc(db, 'threads', threadId), updates);
+            showToast('Antwort gelöscht');
+          } catch (err) {
+            showToast('Antwort konnte nicht gelöscht werden', true);
+          }
+        }
+      );
+    };
+
+    window.toggleThreadLike = async function(threadId) {
+      if (!currentUser) {
+        showToast('Bitte melde dich an, um Beiträge als hilfreich zu bewerten');
+        openAuthModal('login');
+        return;
+      }
+
+      const t = allThreads.find(item => item.id === threadId);
+      if (!t) return;
+      const likes = Array.isArray(t.likes) ? t.likes : [];
+      const alreadyLiked = likes.includes(currentUser.uid);
+
+      if (useLocalFallback || !db) {
+        t.likes = alreadyLiked
+          ? likes.filter(id => id !== currentUser.uid)
+          : [...likes, currentUser.uid];
+        renderThreadDetailBody();
+        applyForumFilters();
+        return;
+      }
+
+      try {
+        await updateDoc(doc(db, 'threads', threadId), {
+          likes: alreadyLiked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+        });
+      } catch (err) {
+        showToast('Bewertung konnte nicht gespeichert werden', true);
+      }
+    };
+
+    window.markAsSolution = async function(threadId, replyId) {
+      const t = allThreads.find(item => item.id === threadId);
+      if (!t || !currentUser || currentUser.uid !== t.authorId) return;
+
+      const nextSolved = t.solvedReplyId === replyId ? null : replyId;
+
+      if (useLocalFallback || !db) {
+        t.solvedReplyId = nextSolved;
+        renderThreadDetailHeader();
+        renderThreadDetailBody();
+        applyForumFilters();
+        showToast(nextSolved ? 'Antwort als Lösung markiert!' : 'Lösungsmarkierung aufgehoben');
+        return;
+      }
+
+      try {
+        await updateDoc(doc(db, 'threads', threadId), {
+          solvedReplyId: nextSolved
+        });
+        showToast(nextSolved ? 'Antwort als Lösung markiert!' : 'Lösungsmarkierung aufgehoben');
+      } catch (err) {
+        showToast('Status konnte nicht geändert werden', true);
+      }
+    };
+
+    // =========================================================================
+    // INFO-MODALS & CLIPBOARD
+    // =========================================================================
+    window.openFirebaseSetupModal = function() {
+      document.getElementById('firebase-setup-modal')?.classList.remove('hidden');
+    };
+    window.closeFirebaseSetupModal = function() {
+      document.getElementById('firebase-setup-modal')?.classList.add('hidden');
+    };
+    window.openRulesModal = function() {
+      document.getElementById('rules-modal')?.classList.remove('hidden');
+    };
+    window.openLegalModal = function() {
+      document.getElementById('legal-modal')?.classList.remove('hidden');
+    };
+
+    window.copyFirestoreRules = function() {
+      const text = document.getElementById('firestore-rules-code')?.textContent || '';
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Firestore-Regeln in Zwischenablage kopiert');
+    };
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSubforums();
+      renderCategoryTabs();
+      setStrokeFilter('ALL');
+
+      const searchInput = document.getElementById('forum-search-input');
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          forumFilters.search = e.target.value;
+          applyForumFilters();
+        });
+      }
+
+      ['edit-post-modal', 'new-thread-modal', 'auth-modal', 'firebase-setup-modal', 'rules-modal', 'legal-modal', 'image-lightbox-modal', 'confirm-delete-modal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('click', (e) => {
+            if (e.target === el) {
+              if (id === 'edit-post-modal') closeEditPostModal();
+              else if (id === 'image-lightbox-modal') closeImageLightbox();
+              else if (id === 'confirm-delete-modal') closeConfirmDeleteModal();
+              else el.classList.add('hidden');
+            }
+          });
+        }
+      });
+
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
